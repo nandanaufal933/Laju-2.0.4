@@ -1,0 +1,3244 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#065f46" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="LAJU 2.0" />
+  <title>LAJU 2.0 — Multi-Business Workspace</title>
+  <link id="pwa-manifest-link" rel="manifest" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      overflow-x: hidden;
+      min-height: 100dvh;
+      overscroll-behavior-y: none;
+    }
+    /* Kunci bilah navigasi bawah agar stabil saat scroll di mobile */
+    #mobile-bottom-nav,
+    .mobile-bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 45;
+      transform: translate3d(0, 0, 0);
+      -webkit-transform: translate3d(0, 0, 0);
+      backface-visibility: hidden;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    /* Cegah auto-zoom iOS/Android saat input difokuskan */
+    @media (max-width: 768px) {
+      input, select, textarea {
+        font-size: 16px !important;
+      }
+    }
+    /* Kunci bilah navigasi bawah agar stabil saat scroll di mobile */
+    .mobile-bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 45;
+      transform: translate3d(0, 0, 0);
+      -webkit-transform: translate3d(0, 0, 0);
+      backface-visibility: hidden;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    /* Hide scrollbar cleanly for horizontal pill bars */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Chess square smooth transition & touch responsiveness */
+    .chess-sq {
+      touch-action: manipulation;
+      user-select: none;
+      transition: background-color 0.14s ease, transform 0.1s ease;
+    }
+    .chess-sq:active {
+      transform: scale(0.96);
+    }
+    @keyframes pulseSoft {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+    .animate-pulse-soft {
+      animation: pulseSoft 1.8s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased selection:bg-emerald-100 selection:text-emerald-900">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[70] flex flex-col gap-2 w-[92%] max-w-md pointer-events-none"></div>
+
+  <!-- Main Application Shell -->
+  <div id="app-shell" class="min-h-screen flex flex-col lg:flex-row">
+    <!-- Desktop Sidebar -->
+    <aside id="desktop-sidebar" class="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 bg-white border-r border-slate-200/80 z-30">
+      <div class="px-5 py-5 border-b border-slate-100 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-700 to-emerald-900 text-white flex items-center justify-center font-extrabold text-lg shadow-sm">
+          L
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="font-extrabold text-slate-900 tracking-tight text-base">LAJU 2.0</span>
+            <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">Pro</span>
+          </div>
+          <p class="text-[11px] text-slate-500 font-medium">Multi-Business Workspace</p>
+        </div>
+      </div>
+      <nav id="desktop-nav-links" class="flex-1 px-3 py-4 space-y-1 overflow-y-auto"></nav>
+      <div class="p-4 border-t border-slate-100 bg-slate-50/70">
+        <div class="flex items-center justify-between text-xs text-slate-500 mb-1.5">
+          <span>LAJU Arcade Points</span>
+          <span id="sidebar-points-badge" class="font-bold text-emerald-700">0 pts</span>
+        </div>
+        <button onclick="navigateTo('arcade')" class="w-full py-2 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition flex items-center justify-center gap-2 shadow-sm">
+          <span>🎮</span> Buka LAJU Arcade
+        </button>
+      </div>
+    </aside>
+
+    <!-- Content Area -->
+    <div class="flex-1 lg:pl-64 flex flex-col min-w-0">
+      <!-- Sticky Top Header -->
+      <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 py-3 lg:px-8">
+        <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
+          <!-- Business Switcher Trigger -->
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="lg:hidden w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-700 to-emerald-900 text-white flex items-center justify-center font-extrabold text-base shrink-0 shadow-sm">
+              L
+            </div>
+            <button onclick="openBusinessSwitcherModal()" class="flex items-center gap-2.5 text-left px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-emerald-50/70 border border-slate-200/90 hover:border-emerald-300 transition min-w-0 max-w-[230px] sm:max-w-xs">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span id="header-biz-name" class="font-bold text-sm text-slate-900 truncate">Memuat Bisnis...</span>
+                </div>
+                <div class="flex items-center gap-1.5 text-[11px] text-slate-500">
+                  <span id="header-biz-type" class="truncate">Retail</span>
+                  <span>•</span>
+                  <span id="header-user-role" class="font-semibold text-emerald-700">Owner</span>
+                </div>
+              </div>
+              <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l4-4 4 4m0 6l-4 4-4-4" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Right Actions -->
+          <div class="flex items-center gap-2 shrink-0">
+            <!-- Tombol Install PWA (Muncul otomatis saat siap di-install atau panduan iOS) -->
+            <button id="pwa-install-btn" onclick="promptInstallPwa()" title="Install LAJU 2.0 ke Layar Utama" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-slate-900 text-white hover:bg-slate-800 shadow-xs transition">
+              <span>📲</span>
+              <span>Install</span>
+            </button>
+            <!-- Status Online / Offline & Cloud Sync Badge -->
+            <button id="header-sync-badge" onclick="navigateTo('team')" title="Status Koneksi & Cloud Sync Tim" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition">
+              <span id="header-sync-dot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span id="header-sync-text" class="hidden sm:inline">Online • Lokal</span>
+            </button>
+            <button onclick="navigateTo('overview')" title="Ringkasan Semua Bisnis" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200/80 transition">
+              <span>🏢</span> Semua Bisnis
+            </button>
+            <button onclick="navigateTo('arcade')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition">
+              <span>🏆</span>
+              <span id="header-points-text">0 pts</span>
+            </button>
+            <button onclick="openRoleSwitcherModal()" title="Ganti Profil / Peran Aktif" class="w-9 h-9 rounded-xl bg-emerald-800 text-white font-bold text-xs flex items-center justify-center shadow-sm hover:bg-emerald-900 transition">
+              <span id="header-user-initials">OW</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Secondary Mobile Quick Navigation Pills -->
+        <div id="mobile-subnav-pills" class="lg:hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-2.5 mt-2.5 border-t border-slate-100"></div>
+      </header>
+
+      <!-- Main View Container -->
+      <main id="main-content" class="flex-1 px-4 py-5 lg:px-8 lg:py-7 pb-28 lg:pb-12 max-w-6xl w-full mx-auto"></main>
+    </div>
+  </div>
+
+  <!-- Locked Mobile Bottom Navigation Bar -->
+  <nav id="mobile-bottom-nav" class="mobile-bottom-nav lg:hidden bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_20px_rgba(15,23,42,0.06)]">
+    <div id="mobile-bottom-items" class="grid grid-cols-5 h-16 max-w-lg mx-auto px-1"></div>
+  </nav>
+
+  <!-- Modal Backdrop & Container -->
+  <div id="modal-root" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+    <div id="modal-box" class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg max-h-[88dvh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 id="modal-title" class="font-bold text-base text-slate-900">Modal</h3>
+        <button onclick="closeModal()" class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center transition">✕</button>
+      </div>
+      <div id="modal-body" class="p-5 overflow-y-auto space-y-4 text-sm"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. STORAGE & MULTI-BUSINESS STATE INITIALIZATION
+      // =========================================================================
+      const STORAGE_KEY = 'laju_workspace_v2_state';
+
+      function uid(prefix = 'id') {
+        return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+      }
+
+      function todayStr(offsetDays = 0) {
+        const d = new Date();
+        d.setDate(d.getDate() + offsetDays);
+        return d.toISOString().slice(0, 10);
+      }
+
+      function escapeHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // Safe inline JS argument encoder for onclick/onchange HTML attributes
+      function toJsArg(val) {
+        return escapeHtml(JSON.stringify(val));
+      }
+
+      function formatIDR(num) {
+        const val = Number(num) || 0;
+        return new Intl.NumberFormat('id-ID', {
+          style: 'currency',
+          currency: 'IDR',
+          maximumFractionDigits: 0
+        }).format(val);
+      }
+
+      function createDefaultState() {
+        const biz1Id = 'biz_kopi_laju';
+        const biz2Id = 'biz_laju_studio';
+        const ownerId = 'usr_owner_1';
+        const adminId = 'usr_admin_1';
+        const staffId = 'usr_staff_1';
+
+        return {
+          activeBusinessId: biz1Id,
+          activeUserId: ownerId,
+          activeTab: 'dashboard',
+          teamSyncCode: 'LAJU-' + Math.random().toString(36).substring(2, 7).toUpperCase(),
+          cloudConfig: {
+            apiKey: '',
+            projectId: '',
+            databaseUrl: '',
+            autoSync: true,
+            lastSyncedAt: null
+          },
+          businesses: [
+            {
+              id: biz1Id,
+              name: 'Kopi Laju Roastery',
+              mode: 'Produk / Retail',
+              tagline: 'Kedai Kopi & Biji Sangrai Nusantara',
+              createdAt: todayStr(-45)
+            },
+            {
+              id: biz2Id,
+              name: 'Laju Frame Photobooth',
+              mode: 'Jasa / Photobooth',
+              tagline: 'Self-Photo Studio & Event Booth',
+              createdAt: todayStr(-20)
+            }
+          ],
+          members: [
+            { id: ownerId, business_id: biz1Id, name: 'Raka Pratama', role: 'Owner', phone: '6281234567890', points: 240 },
+            { id: adminId, business_id: biz1Id, name: 'Nadia Putri', role: 'Admin', phone: '6281298765432', points: 185 },
+            { id: staffId, business_id: biz1Id, name: 'Dimas Saputra', role: 'Staff', phone: '6281355566677', points: 150 },
+            { id: 'usr_owner_2', business_id: biz2Id, name: 'Raka Pratama', role: 'Owner', phone: '6281234567890', points: 240 },
+            { id: 'usr_staff_2', business_id: biz2Id, name: 'Sinta Maharani', role: 'Staff', phone: '6281511122233', points: 120 }
+          ],
+          transactions: [
+            { id: uid('trx'), business_id: biz1Id, type: 'income', category: 'Penjualan Harian', title: 'Penjualan Kopi & Minuman Shift Pagi', amount: 1850000, date: todayStr(0) },
+            { id: uid('trx'), business_id: biz1Id, type: 'income', category: 'Biji Kopi', title: 'Order Roast Bean 5kg Cafe Mitra', amount: 1400000, date: todayStr(-1) },
+            { id: uid('trx'), business_id: biz1Id, type: 'expense', category: 'Bahan Baku', title: 'Restock Susu UHT & Sirup Aren', amount: 620000, date: todayStr(-1) },
+            { id: uid('trx'), business_id: biz1Id, type: 'expense', category: 'Operasional', title: 'Listrik & Internet Kedai', amount: 450000, date: todayStr(-3) },
+            { id: uid('trx'), business_id: biz2Id, type: 'income', category: 'Paket Event', title: 'DP Wedding Photobooth 3 Jam', amount: 2500000, date: todayStr(0) },
+            { id: uid('trx'), business_id: biz2Id, type: 'expense', category: 'Perlengkapan', title: 'Kertas Thermal & Properti Foto', amount: 480000, date: todayStr(-2) }
+          ],
+          inventory: [
+            { id: uid('inv'), business_id: biz1Id, name: 'Arabika Gayo Roast 250g', sku: 'KP-001', stock: 24, minStock: 10, price: 85000, unit: 'pack' },
+            { id: uid('inv'), business_id: biz1Id, name: 'Susu Fresh Milk 1L', sku: 'BH-004', stock: 6, minStock: 12, price: 22000, unit: 'karton' },
+            { id: uid('inv'), business_id: biz1Id, name: 'Cup Paper 12oz + Lid', sku: 'PK-009', stock: 85, minStock: 100, price: 950, unit: 'pcs' },
+            { id: uid('inv'), business_id: biz2Id, name: 'Paket Self-Photo Basic (15 Menit)', sku: 'SV-01', stock: 99, minStock: 5, price: 75000, unit: 'sesi' },
+            { id: uid('inv'), business_id: biz2Id, name: 'Paper Roll DNP 4x6', sku: 'PR-02', stock: 2, minStock: 4, price: 850000, unit: 'roll' }
+          ],
+          contacts: [
+            { id: uid('cnt'), business_id: biz1Id, name: 'Roastery Nusantara Bandung', roleType: 'Supplier', phone: '6281222334455', notes: 'Supplier green bean utama' },
+            { id: uid('cnt'), business_id: biz1Id, name: 'Kantor Kreatif Ruang Kerja', roleType: 'Pelanggan', phone: '6281999888777', notes: 'Langganan kopi meeting mingguan' },
+            { id: uid('cnt'), business_id: biz2Id, name: 'Aulia & Fajar Wedding', roleType: 'Pelanggan', phone: '6281777666555', notes: 'Event akhir pekan Gedung Sate' }
+          ],
+          schedules: [
+            { id: uid('sch'), business_id: biz1Id, title: 'Kalibrasi Mesin Espresso & Cupping', date: todayStr(0), time: '14:00', pic: 'Raka Pratama', status: 'Terjadwal' },
+            { id: uid('sch'), business_id: biz1Id, title: 'Pengiriman Biji Kopi Mitra Dago', date: todayStr(1), time: '10:00', pic: 'Dimas Saputra', status: 'Terjadwal' },
+            { id: uid('sch'), business_id: biz2Id, title: 'Sesi Foto Wisuda Grup (4 Orang)', date: todayStr(0), time: '15:30', pic: 'Sinta Maharani', status: 'Terjadwal' }
+          ],
+          tasks: [
+            { id: uid('tsk'), business_id: biz1Id, title: 'Cek stok susu & gula aren sebelum shift sore', assignee: 'Dimas Saputra', priority: 'Tinggi', done: false },
+            { id: uid('tsk'), business_id: biz1Id, title: 'Rekap setoran QRIS & tunai harian', assignee: 'Nadia Putri', priority: 'Sedang', done: true },
+            { id: uid('tsk'), business_id: biz2Id, title: 'Bersihkan lensa kamera & test cetak printer', assignee: 'Sinta Maharani', priority: 'Tinggi', done: false }
+          ],
+          campaigns: [
+            { id: uid('cmp'), business_id: biz1Id, title: 'Promo Bundling Kopi Susu & Croissant Pagi', channel: 'WhatsApp Broadcast & Instagram', status: 'Aktif', copyText: 'Halo Kak! Awali pagi lebih produktif bareng Kopi Laju Roastery ☕ Nikmati paket bundling Kopi Susu Gula Aren + Butter Croissant hemat 20% khusus jam 07.00 - 10.00 WIB!' },
+            { id: uid('cmp'), business_id: biz2Id, title: 'Paket Wisuda & Grup Sahabat Akhir Pekan', channel: 'TikTok & Instagram Reels', status: 'Terjadwal', copyText: 'Abadikan momen kelulusan bareng sahabat di Laju Frame Photobooth 📸 Bebas pilih template estetik & langsung dapat softfile + cetak instan!' }
+          ],
+          arcadeScores: [
+            { id: uid('arc'), business_id: biz1Id, playerName: 'Raka Pratama', game: 'Chess', points: 150, detail: 'Skakmat Bot Tangguh', date: todayStr(-1) },
+            { id: uid('arc'), business_id: biz1Id, playerName: 'Nadia Putri', game: 'Quick Quiz', points: 90, detail: 'Skor 9/10 Mode Sedang', date: todayStr(0) },
+            { id: uid('arc'), business_id: biz1Id, playerName: 'Dimas Saputra', game: 'Tic-Tac-Toe', points: 60, detail: 'Menang 3x Cepat', date: todayStr(0) }
+          ]
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            const def = createDefaultState();
+            saveState(def);
+            return def;
+          }
+          const parsed = JSON.parse(raw);
+          const def = createDefaultState();
+          return Object.assign({}, def, parsed);
+        } catch (err) {
+          console.warn('Reset state karena data lokal korup:', err);
+          const def = createDefaultState();
+          saveState(def);
+          return def;
+        }
+      }
+
+      function saveState(nextState) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState || appState));
+        } catch (err) {
+          console.error('Gagal menyimpan state:', err);
+        }
+      }
+
+      let appState = loadState();
+
+      // =========================================================================
+      // 2. RBAC & CURRENT CONTEXT HELPERS
+      // =========================================================================
+      function getActiveBusiness() {
+        let biz = appState.businesses.find(b => b.id === appState.activeBusinessId);
+        if (!biz && appState.businesses.length > 0) {
+          biz = appState.businesses[0];
+          appState.activeBusinessId = biz.id;
+        }
+        return biz;
+      }
+
+      function getCurrentMembers() {
+        const biz = getActiveBusiness();
+        return appState.members.filter(m => m.business_id === biz.id);
+      }
+
+      function getActiveUser() {
+        const members = getCurrentMembers();
+        let usr = members.find(m => m.id === appState.activeUserId);
+        if (!usr && members.length > 0) {
+          usr = members[0];
+          appState.activeUserId = usr.id;
+        }
+        return usr || { id: 'guest', name: 'Owner', role: 'Owner', points: 0 };
+      }
+
+      function canAccess(action) {
+        const role = getActiveUser().role;
+        if (role === 'Owner') return true;
+        if (role === 'Admin') {
+          return ['view_finance', 'edit_finance', 'edit_inventory', 'edit_contacts', 'edit_marketing', 'edit_schedule', 'edit_tasks', 'manage_team'].includes(action);
+        }
+        // Staff permissions
+        return ['edit_inventory', 'edit_schedule', 'edit_tasks'].includes(action);
+      }
+
+      function showToast(message, type = 'success') {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        const el = document.createElement('div');
+        const colors = type === 'error'
+          ? 'bg-rose-700 text-white border-rose-800'
+          : type === 'warning'
+            ? 'bg-amber-600 text-white border-amber-700'
+            : 'bg-emerald-800 text-white border-emerald-900';
+        el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-semibold flex items-center justify-between gap-3 transition-all duration-200 ${colors}`;
+        el.innerHTML = `<span>${escapeHtml(message)}</span>`;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(-6px)';
+          setTimeout(() => el.remove(), 220);
+        }, 2800);
+      }
+
+      function awardArcadePoints(gameName, pts, detailText) {
+        const user = getActiveUser();
+        const biz = getActiveBusiness();
+        const memberIdx = appState.members.findIndex(m => m.id === user.id);
+        if (memberIdx !== -1) {
+          appState.members[memberIdx].points = (Number(appState.members[memberIdx].points) || 0) + pts;
+        }
+        appState.arcadeScores.unshift({
+          id: uid('arc'),
+          business_id: biz.id,
+          playerName: user.name,
+          game: gameName,
+          points: pts,
+          detail: detailText,
+          date: todayStr(0)
+        });
+        saveState();
+        updateHeaderAndNav();
+        showToast(`+${pts} LAJU Points dari ${gameName}!`);
+      }
+
+      // =========================================================================
+      // 3. RUNTIME TIMER CLEANUP & NAVIGATION
+      // =========================================================================
+      const runtimeTimers = {
+        quizInterval: null,
+        botTimeout: null
+      };
+
+      function clearAllGameTimers() {
+        if (runtimeTimers.quizInterval) {
+          clearInterval(runtimeTimers.quizInterval);
+          runtimeTimers.quizInterval = null;
+        }
+        if (runtimeTimers.botTimeout) {
+          clearTimeout(runtimeTimers.botTimeout);
+          runtimeTimers.botTimeout = null;
+        }
+      }
+
+      const NAV_ITEMS = [
+        { id: 'dashboard', label: 'Beranda', icon: '📊', bottom: true },
+        { id: 'finance', label: 'Keuangan', icon: '💰', bottom: true },
+        { id: 'inventory', label: 'Stok/Jasa', icon: '📦', bottom: true },
+        { id: 'schedule', label: 'Jadwal & Tugas', icon: '📅', bottom: true },
+        { id: 'arcade', label: 'Arcade', icon: '🎮', bottom: true },
+        { id: 'marketing', label: 'Konten & Promo', icon: '📣', bottom: false },
+        { id: 'contacts', label: 'Mitra & Klien', icon: '🤝', bottom: false },
+        { id: 'team', label: 'Tim & Sync', icon: '👥', bottom: false },
+        { id: 'overview', label: 'Semua Bisnis', icon: '🏢', bottom: false }
+      ];
+
+      function navigateTo(tabId) {
+        clearAllGameTimers();
+        appState.activeTab = tabId;
+        saveState();
+        renderApp();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // =========================================================================
+      // 4. LAJU ARCADE STATE & COMPLETE CHESS ENGINE (VANILLA JS)
+      // =========================================================================
+      const arcadeState = {
+        activeGame: 'hub', // 'hub' | 'quiz' | 'ttt' | 'chess'
+        leaderboardFilter: 'ALL',
+
+        // Quick Quiz State
+        quiz: {
+          running: false,
+          difficulty: 'medium',
+          score: 0,
+          questionIndex: 0,
+          totalQuestions: 8,
+          timeLeft: 6,
+          questionType: 'math', // 'math' (6s) | 'narrative' (10s)
+          questionText: '',
+          options: [],
+          correctAnswer: '',
+          finished: false
+        },
+
+        // Tic-Tac-Toe State
+        ttt: {
+          mode: 'ai', // 'ai' | 'local' | 'remote'
+          aiLevel: 'medium', // 'easy' | 'medium' | 'hard'
+          board: Array(9).fill(null),
+          turn: 'X',
+          winner: null,
+          winningLine: [],
+          roomCode: 'TTT-' + Math.random().toString(36).substring(2, 6).toUpperCase(),
+          playerSymbol: 'X',
+          importCode: ''
+        },
+
+        // Chess State
+        chess: {
+          mode: 'ai', // 'ai' | 'local' | 'remote'
+          aiLevel: 'medium', // 'easy' | 'medium' | 'hard'
+          board: null,
+          turn: 'w', // 'w' | 'b'
+          castling: { wK: true, wQ: true, bK: true, bQ: true },
+          enPassant: null, // { r, c } target square behind double-step pawn
+          selected: null, // { r, c }
+          legalTargets: [], // array of move objects
+          lastMove: null, // { from: {r,c}, to: {r,c} }
+          history: [], // SAN-like move strings
+          capturedByW: [],
+          capturedByB: [],
+          status: 'playing', // 'playing' | 'check' | 'checkmate' | 'stalemate' | 'draw'
+          winner: null, // 'w' | 'b' | null
+          flipForLocal: false,
+          pendingPromotion: null, // { from, to }
+          aiThinking: false,
+          remoteSide: 'w', // 'w' or 'b' on this device
+          remoteRoomId: 'CHESS-' + Math.random().toString(36).substring(2, 6).toUpperCase()
+        }
+      };
+
+      // --- CHESS ENGINE IMPLEMENTATION (SELF-CONTAINED) ---
+      const PIECE_UNICODE = {
+        wK: '♔', wQ: '♕', wR: '♖', wB: '♗', wN: '♘', wP: '♙',
+        bK: '♚', bQ: '♛', bR: '♜', bB: '♝', bN: '♞', bP: '♟'
+      };
+
+      const PIECE_VALUES = {
+        P: 100, N: 320, B: 330, R: 500, Q: 900, K: 20000
+      };
+
+      // Piece-square tables (from White's perspective, row 0 = rank 8, row 7 = rank 1)
+      const PST_PAWN = [
+        [0,  0,  0,  0,  0,  0,  0,  0],
+        [50, 50, 50, 50, 50, 50, 50, 50],
+        [10, 10, 20, 30, 30, 20, 10, 10],
+        [5,  5, 10, 25, 25, 10,  5,  5],
+        [0,  0,  0, 20, 20,  0,  0,  0],
+        [5, -5,-10,  0,  0,-10, -5,  5],
+        [5, 10, 10,-20,-20, 10, 10,  5],
+        [0,  0,  0,  0,  0,  0,  0,  0]
+      ];
+      const PST_KNIGHT = [
+        [-50,-40,-30,-30,-30,-30,-40,-50],
+        [-40,-20,  0,  0,  0,  0,-20,-40],
+        [-30,  0, 10, 15, 15, 10,  0,-30],
+        [-30,  5, 15, 20, 20, 15,  5,-30],
+        [-30,  0, 15, 20, 20, 15,  0,-30],
+        [-30,  5, 10, 15, 15, 10,  5,-30],
+        [-40,-20,  0,  5,  5,  0,-20,-40],
+        [-50,-40,-30,-30,-30,-30,-40,-50]
+      ];
+      const PST_BISHOP = [
+        [-20,-10,-10,-10,-10,-10,-10,-20],
+        [-10,  0,  0,  0,  0,  0,  0,-10],
+        [-10,  0,  5, 10, 10,  5,  0,-10],
+        [-10,  5,  5, 10, 10,  5,  5,-10],
+        [-10,  0, 10, 10, 10, 10,  0,-10],
+        [-10, 10, 10, 10, 10, 10, 10,-10],
+        [-10,  5,  0,  0,  0,  0,  5,-10],
+        [-20,-10,-10,-10,-10,-10,-10,-20]
+      ];
+
+      function createInitialChessBoard() {
+        return [
+          ['bR', 'bN', 'bB', 'bQ', 'bK', 'bB', 'bN', 'bR'],
+          ['bP', 'bP', 'bP', 'bP', 'bP', 'bP', 'bP', 'bP'],
+          [null, null, null, null, null, null, null, null],
+          [null, null, null, null, null, null, null, null],
+          [null, null, null, null, null, null, null, null],
+          [null, null, null, null, null, null, null, null],
+          ['wP', 'wP', 'wP', 'wP', 'wP', 'wP', 'wP', 'wP'],
+          ['wR', 'wN', 'wB', 'wQ', 'wK', 'wB', 'wN', 'wR']
+        ];
+      }
+
+      function cloneBoard(board) {
+        return board.map(row => row.slice());
+      }
+
+      function inBounds(r, c) {
+        return r >= 0 && r < 8 && c >= 0 && c < 8;
+      }
+
+      function pieceColor(piece) {
+        return piece ? piece[0] : null;
+      }
+
+      function pieceType(piece) {
+        return piece ? piece[1] : null;
+      }
+
+      function squareToAlgebraic(r, c) {
+        const files = 'abcdefgh';
+        return files[c] + (8 - r);
+      }
+
+      function isSquareAttacked(board, targetR, targetC, byColor) {
+        // Pawn attacks
+        const pawnDir = byColor === 'w' ? 1 : -1;
+        for (const dc of [-1, 1]) {
+          const pr = targetR + pawnDir;
+          const pc = targetC + dc;
+          if (inBounds(pr, pc) && board[pr][pc] === byColor + 'P') return true;
+        }
+        // Knight attacks
+        const knightJumps = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+        for (const [dr, dc] of knightJumps) {
+          const nr = targetR + dr;
+          const nc = targetC + dc;
+          if (inBounds(nr, nc) && board[nr][nc] === byColor + 'N') return true;
+        }
+        // King attacks
+        for (let dr = -1; dr <= 1; dr++) {
+          for (let dc = -1; dc <= 1; dc++) {
+            if (dr === 0 && dc === 0) continue;
+            const kr = targetR + dr;
+            const kc = targetC + dc;
+            if (inBounds(kr, kc) && board[kr][kc] === byColor + 'K') return true;
+          }
+        }
+        // Rook / Queen orthogonal rays
+        const orthoDirs = [[-1,0],[1,0],[0,-1],[0,1]];
+        for (const [dr, dc] of orthoDirs) {
+          let r = targetR + dr;
+          let c = targetC + dc;
+          while (inBounds(r, c)) {
+            const p = board[r][c];
+            if (p) {
+              if (pieceColor(p) === byColor && (pieceType(p) === 'R' || pieceType(p) === 'Q')) return true;
+              break;
+            }
+            r += dr;
+            c += dc;
+          }
+        }
+        // Bishop / Queen diagonal rays
+        const diagDirs = [[-1,-1],[-1,1],[1,-1],[1,1]];
+        for (const [dr, dc] of diagDirs) {
+          let r = targetR + dr;
+          let c = targetC + dc;
+          while (inBounds(r, c)) {
+            const p = board[r][c];
+            if (p) {
+              if (pieceColor(p) === byColor && (pieceType(p) === 'B' || pieceType(p) === 'Q')) return true;
+              break;
+            }
+            r += dr;
+            c += dc;
+          }
+        }
+        return false;
+      }
+
+      function findKing(board, color) {
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            if (board[r][c] === color + 'K') return { r, c };
+          }
+        }
+        return null;
+      }
+
+      function isKingInCheck(board, color) {
+        const kingPos = findKing(board, color);
+        if (!kingPos) return false;
+        const enemy = color === 'w' ? 'b' : 'w';
+        return isSquareAttacked(board, kingPos.r, kingPos.c, enemy);
+      }
+
+      function generatePseudoMoves(board, r, c, castling, enPassant) {
+        const piece = board[r][c];
+        if (!piece) return [];
+        const color = pieceColor(piece);
+        const type = pieceType(piece);
+        const enemy = color === 'w' ? 'b' : 'w';
+        const moves = [];
+
+        if (type === 'P') {
+          const dir = color === 'w' ? -1 : 1;
+          const startRow = color === 'w' ? 6 : 1;
+          const promoRow = color === 'w' ? 0 : 7;
+
+          // Forward 1
+          const r1 = r + dir;
+          if (inBounds(r1, c) && !board[r1][c]) {
+            moves.push({ from: { r, c }, to: { r: r1, c }, isPromotion: r1 === promoRow });
+            // Forward 2
+            const r2 = r + dir * 2;
+            if (r === startRow && inBounds(r2, c) && !board[r2][c]) {
+              moves.push({ from: { r, c }, to: { r: r2, c }, isDoublePawn: true });
+            }
+          }
+          // Captures & En Passant
+          for (const dc of [-1, 1]) {
+            const nc = c + dc;
+            if (!inBounds(r1, nc)) continue;
+            const target = board[r1][nc];
+            if (target && pieceColor(target) === enemy) {
+              moves.push({ from: { r, c }, to: { r: r1, c: nc }, captured: target, isPromotion: r1 === promoRow });
+            } else if (enPassant && enPassant.r === r1 && enPassant.c === nc) {
+              moves.push({ from: { r, c }, to: { r: r1, c: nc }, captured: enemy + 'P', isEnPassant: true });
+            }
+          }
+        } else if (type === 'N') {
+          const jumps = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+          for (const [dr, dc] of jumps) {
+            const nr = r + dr;
+            const nc = c + dc;
+            if (!inBounds(nr, nc)) continue;
+            const target = board[nr][nc];
+            if (!target || pieceColor(target) === enemy) {
+              moves.push({ from: { r, c }, to: { r: nr, c: nc }, captured: target || null });
+            }
+          }
+        } else if (type === 'B' || type === 'R' || type === 'Q') {
+          const dirs = [];
+          if (type === 'B' || type === 'Q') dirs.push([-1,-1],[-1,1],[1,-1],[1,1]);
+          if (type === 'R' || type === 'Q') dirs.push([-1,0],[1,0],[0,-1],[0,1]);
+          for (const [dr, dc] of dirs) {
+            let nr = r + dr;
+            let nc = c + dc;
+            while (inBounds(nr, nc)) {
+              const target = board[nr][nc];
+              if (!target) {
+                moves.push({ from: { r, c }, to: { r: nr, c: nc }, captured: null });
+              } else {
+                if (pieceColor(target) === enemy) {
+                  moves.push({ from: { r, c }, to: { r: nr, c: nc }, captured: target });
+                }
+                break;
+              }
+              nr += dr;
+              nc += dc;
+            }
+          }
+        } else if (type === 'K') {
+          for (let dr = -1; dr <= 1; dr++) {
+            for (let dc = -1; dc <= 1; dc++) {
+              if (dr === 0 && dc === 0) continue;
+              const nr = r + dr;
+              const nc = c + dc;
+              if (!inBounds(nr, nc)) continue;
+              const target = board[nr][nc];
+              if (!target || pieceColor(target) === enemy) {
+                moves.push({ from: { r, c }, to: { r: nr, c: nc }, captured: target || null });
+              }
+            }
+          }
+          // Castling
+          const homeRow = color === 'w' ? 7 : 0;
+          if (r === homeRow && c === 4 && !isKingInCheck(board, color)) {
+            // Kingside
+            const canK = color === 'w' ? castling.wK : castling.bK;
+            if (canK && !board[homeRow][5] && !board[homeRow][6] && board[homeRow][7] === color + 'R') {
+              if (!isSquareAttacked(board, homeRow, 5, enemy) && !isSquareAttacked(board, homeRow, 6, enemy)) {
+                moves.push({ from: { r, c }, to: { r: homeRow, c: 6 }, isCastle: 'K' });
+              }
+            }
+            // Queenside
+            const canQ = color === 'w' ? castling.wQ : castling.bQ;
+            if (canQ && !board[homeRow][3] && !board[homeRow][2] && !board[homeRow][1] && board[homeRow][0] === color + 'R') {
+              if (!isSquareAttacked(board, homeRow, 3, enemy) && !isSquareAttacked(board, homeRow, 2, enemy)) {
+                moves.push({ from: { r, c }, to: { r: homeRow, c: 2 }, isCastle: 'Q' });
+              }
+            }
+          }
+        }
+        return moves;
+      }
+
+      function applyMoveToState(stateObj, move, promotionChoice = 'Q') {
+        const board = cloneBoard(stateObj.board);
+        const castling = Object.assign({}, stateObj.castling);
+        let enPassant = null;
+
+        const piece = board[move.from.r][move.from.c];
+        const color = pieceColor(piece);
+        const type = pieceType(piece);
+
+        board[move.from.r][move.from.c] = null;
+
+        // En passant capture removal
+        if (move.isEnPassant) {
+          const capRow = color === 'w' ? move.to.r + 1 : move.to.r - 1;
+          board[capRow][move.to.c] = null;
+        }
+
+        // Castling rook movement
+        if (move.isCastle === 'K') {
+          board[move.from.r][5] = board[move.from.r][7];
+          board[move.from.r][7] = null;
+        } else if (move.isCastle === 'Q') {
+          board[move.from.r][3] = board[move.from.r][0];
+          board[move.from.r][0] = null;
+        }
+
+        // Place moved piece (or promoted piece)
+        if (move.isPromotion) {
+          board[move.to.r][move.to.c] = color + (promotionChoice || 'Q');
+        } else {
+          board[move.to.r][move.to.c] = piece;
+        }
+
+        // Update castling rights
+        if (piece === 'wK') { castling.wK = false; castling.wQ = false; }
+        if (piece === 'bK') { castling.bK = false; castling.bQ = false; }
+        if (move.from.r === 7 && move.from.c === 0) castling.wQ = false;
+        if (move.from.r === 7 && move.from.c === 7) castling.wK = false;
+        if (move.from.r === 0 && move.from.c === 0) castling.bQ = false;
+        if (move.from.r === 0 && move.from.c === 7) castling.bK = false;
+        if (move.to.r === 7 && move.to.c === 0) castling.wQ = false;
+        if (move.to.r === 7 && move.to.c === 7) castling.wK = false;
+        if (move.to.r === 0 && move.to.c === 0) castling.bQ = false;
+        if (move.to.r === 0 && move.to.c === 7) castling.bK = false;
+
+        // Set en passant square
+        if (move.isDoublePawn) {
+          enPassant = {
+            r: (move.from.r + move.to.r) / 2,
+            c: move.from.c
+          };
+        }
+
+        return {
+          board,
+          castling,
+          enPassant,
+          turn: color === 'w' ? 'b' : 'w'
+        };
+      }
+
+      function generateLegalMovesForSquare(stateObj, r, c) {
+        const piece = stateObj.board[r][c];
+        if (!piece || pieceColor(piece) !== stateObj.turn) return [];
+        const pseudo = generatePseudoMoves(stateObj.board, r, c, stateObj.castling, stateObj.enPassant);
+        const legal = [];
+        for (const mv of pseudo) {
+          const sim = applyMoveToState(stateObj, mv, 'Q');
+          if (!isKingInCheck(sim.board, stateObj.turn)) {
+            legal.push(mv);
+          }
+        }
+        return legal;
+      }
+
+      function generateAllLegalMoves(stateObj) {
+        const all = [];
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            const p = stateObj.board[r][c];
+            if (p && pieceColor(p) === stateObj.turn) {
+              const moves = generateLegalMovesForSquare(stateObj, r, c);
+              for (const m of moves) all.push(m);
+            }
+          }
+        }
+        return all;
+      }
+
+      function isInsufficientMaterial(board) {
+        const pieces = [];
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            if (board[r][c]) pieces.push(board[r][c]);
+          }
+        }
+        if (pieces.length === 2) return true; // K vs K
+        if (pieces.length === 3) {
+          const minor = pieces.find(p => pieceType(p) === 'B' || pieceType(p) === 'N');
+          if (minor) return true;
+        }
+        return false;
+      }
+
+      function evaluateBoardPosition(board) {
+        let score = 0;
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            const p = board[r][c];
+            if (!p) continue;
+            const color = pieceColor(p);
+            const type = pieceType(p);
+            const tableR = color === 'w' ? r : 7 - r;
+            let val = PIECE_VALUES[type] || 0;
+            if (type === 'P') val += PST_PAWN[tableR][c];
+            else if (type === 'N') val += PST_KNIGHT[tableR][c];
+            else if (type === 'B') val += PST_BISHOP[tableR][c];
+            score += color === 'w' ? val : -val;
+          }
+        }
+        return score;
+      }
+
+      function minimaxChess(stateObj, depth, alpha, beta, maximizingWhite) {
+        if (depth === 0) {
+          return evaluateBoardPosition(stateObj.board);
+        }
+        const moves = generateAllLegalMoves(stateObj);
+        if (moves.length === 0) {
+          if (isKingInCheck(stateObj.board, stateObj.turn)) {
+            return maximizingWhite ? -99999 - depth : 99999 + depth;
+          }
+          return 0; // Stalemate
+        }
+
+        // Order captures first for better alpha-beta pruning
+        moves.sort((a, b) => (b.captured ? 1 : 0) - (a.captured ? 1 : 0));
+
+        if (maximizingWhite) {
+          let maxEval = -Infinity;
+          for (const mv of moves) {
+            const nextState = applyMoveToState(stateObj, mv, 'Q');
+            const ev = minimaxChess(nextState, depth - 1, alpha, beta, false);
+            if (ev > maxEval) maxEval = ev;
+            if (ev > alpha) alpha = ev;
+            if (beta <= alpha) break;
+          }
+          return maxEval;
+        } else {
+          let minEval = Infinity;
+          for (const mv of moves) {
+            const nextState = applyMoveToState(stateObj, mv, 'Q');
+            const ev = minimaxChess(nextState, depth - 1, alpha, beta, true);
+            if (ev < minEval) minEval = ev;
+            if (ev < beta) beta = ev;
+            if (beta <= alpha) break;
+          }
+          return minEval;
+        }
+      }
+
+      function chooseBestChessBotMove(chessState) {
+        const moves = generateAllLegalMoves(chessState);
+        if (moves.length === 0) return null;
+
+        if (chessState.aiLevel === 'easy') {
+          // Prefer captures occasionally, mostly random friendly moves
+          const captures = moves.filter(m => m.captured);
+          if (captures.length > 0 && Math.random() < 0.45) {
+            return captures[Math.floor(Math.random() * captures.length)];
+          }
+          return moves[Math.floor(Math.random() * moves.length)];
+        }
+
+        const depth = chessState.aiLevel === 'hard' ? 2 : 1;
+        const isBotWhite = chessState.turn === 'w';
+        let bestMove = moves[0];
+        let bestScore = isBotWhite ? -Infinity : Infinity;
+
+        // Shuffle slightly so equal moves have variety
+        const shuffled = moves.slice().sort(() => Math.random() - 0.5);
+
+        for (const mv of shuffled) {
+          const nextState = applyMoveToState(chessState, mv, 'Q');
+          const score = minimaxChess(nextState, depth, -Infinity, Infinity, !isBotWhite);
+          if (isBotWhite) {
+            if (score > bestScore) {
+              bestScore = score;
+              bestMove = mv;
+            }
+          } else {
+            if (score < bestScore) {
+              bestScore = score;
+              bestMove = mv;
+            }
+          }
+        }
+        return bestMove;
+      }
+
+      function initNewChessGame(mode = arcadeState.chess.mode, aiLevel = arcadeState.chess.aiLevel) {
+        clearAllGameTimers();
+        arcadeState.chess.mode = mode;
+        arcadeState.chess.aiLevel = aiLevel;
+        arcadeState.chess.board = createInitialChessBoard();
+        arcadeState.chess.turn = 'w';
+        arcadeState.chess.castling = { wK: true, wQ: true, bK: true, bQ: true };
+        arcadeState.chess.enPassant = null;
+        arcadeState.chess.selected = null;
+        arcadeState.chess.legalTargets = [];
+        arcadeState.chess.lastMove = null;
+        arcadeState.chess.history = [];
+        arcadeState.chess.capturedByW = [];
+        arcadeState.chess.capturedByB = [];
+        arcadeState.chess.status = 'playing';
+        arcadeState.chess.winner = null;
+        arcadeState.chess.pendingPromotion = null;
+        arcadeState.chess.aiThinking = false;
+      }
+
+      function executeChessMove(move, promotionChoice = 'Q') {
+        const ch = arcadeState.chess;
+        const movingPiece = ch.board[move.from.r][move.from.c];
+        const movingColor = pieceColor(movingPiece);
+        const movingType = pieceType(movingPiece);
+
+        if (move.captured) {
+          if (movingColor === 'w') ch.capturedByW.push(move.captured);
+          else ch.capturedByB.push(move.captured);
+        }
+
+        const next = applyMoveToState(ch, move, promotionChoice);
+        ch.board = next.board;
+        ch.castling = next.castling;
+        ch.enPassant = next.enPassant;
+        ch.turn = next.turn;
+        ch.lastMove = { from: move.from, to: move.to };
+        ch.selected = null;
+        ch.legalTargets = [];
+        ch.pendingPromotion = null;
+
+        // Format move notation
+        let notation = '';
+        if (move.isCastle === 'K') notation = 'O-O';
+        else if (move.isCastle === 'Q') notation = 'O-O-O';
+        else {
+          const pPrefix = movingType === 'P' ? '' : movingType;
+          const capMark = move.captured ? 'x' : '';
+          const fromFile = movingType === 'P' && move.captured ? squareToAlgebraic(move.from.r, move.from.c)[0] : '';
+          notation = pPrefix + fromFile + capMark + squareToAlgebraic(move.to.r, move.to.c);
+          if (move.isPromotion) notation += '=' + promotionChoice;
+        }
+
+        // Check game status for next player
+        const nextLegalMoves = generateAllLegalMoves(ch);
+        const inCheck = isKingInCheck(ch.board, ch.turn);
+
+        if (nextLegalMoves.length === 0) {
+          if (inCheck) {
+            ch.status = 'checkmate';
+            ch.winner = movingColor;
+            notation += '#';
+            if (ch.mode === 'ai') {
+              if (movingColor === 'w') {
+                awardArcadePoints('Catur (Chess)', 75, `Skakmat Bot (${ch.aiLevel.toUpperCase()})`);
+              } else {
+                awardArcadePoints('Catur (Chess)', 15, 'Selesai Bertanding Lawan Bot');
+              }
+            } else {
+              awardArcadePoints('Catur (Chess)', 50, `Duel Selesai (${movingColor === 'w' ? 'Putih' : 'Hitam'} Menang)`);
+            }
+          } else {
+            ch.status = 'stalemate';
+            ch.winner = null;
+            awardArcadePoints('Catur (Chess)', 30, 'Hasil Seri / Pat (Stalemate)');
+          }
+        } else if (isInsufficientMaterial(ch.board)) {
+          ch.status = 'draw';
+          ch.winner = null;
+          awardArcadePoints('Catur (Chess)', 30, 'Hasil Seri (Material Tidak Cukup)');
+        } else if (inCheck) {
+          ch.status = 'check';
+          notation += '+';
+        } else {
+          ch.status = 'playing';
+        }
+
+        ch.history.push(notation);
+        renderMainContent();
+
+        // Trigger AI response if needed
+        if (ch.mode === 'ai' && ch.turn === 'b' && (ch.status === 'playing' || ch.status === 'check')) {
+          ch.aiThinking = true;
+          renderMainContent();
+          runtimeTimers.botTimeout = setTimeout(() => {
+            ch.aiThinking = false;
+            const botMove = chooseBestChessBotMove(ch);
+            if (botMove) {
+              executeChessMove(botMove, 'Q');
+            } else {
+              renderMainContent();
+            }
+          }, 360);
+        }
+      }
+
+      window.handleChessSquareClick = function (r, c) {
+        try {
+          const ch = arcadeState.chess;
+          if (ch.aiThinking || ch.pendingPromotion) return;
+          if (ch.status === 'checkmate' || ch.status === 'stalemate' || ch.status === 'draw') {
+            showToast('Permainan sudah berakhir. Tekan "Main Ulang" untuk mulai baru.', 'warning');
+            return;
+          }
+          if (ch.mode === 'ai' && ch.turn === 'b') return;
+          if (ch.mode === 'remote' && ch.turn !== ch.remoteSide) {
+            showToast(`Menunggu giliran ${ch.turn === 'w' ? 'Putih' : 'Hitam'} (Tempel kode langkah rekan).`, 'warning');
+            return;
+          }
+
+          // Check if clicked square is a valid target for currently selected piece
+          const targetMove = ch.legalTargets.find(m => m.to.r === r && m.to.c === c);
+          if (targetMove) {
+            if (targetMove.isPromotion) {
+              ch.pendingPromotion = targetMove;
+              renderMainContent();
+              return;
+            }
+            executeChessMove(targetMove);
+            return;
+          }
+
+          // Otherwise select own piece
+          const clickedPiece = ch.board[r][c];
+          if (clickedPiece && pieceColor(clickedPiece) === ch.turn) {
+            ch.selected = { r, c };
+            ch.legalTargets = generateLegalMovesForSquare(ch, r, c);
+            renderMainContent();
+          } else {
+            ch.selected = null;
+            ch.legalTargets = [];
+            renderMainContent();
+          }
+        } catch (err) {
+          console.error('Chess square click error:', err);
+          showToast('Terjadi kesalahan langkah, papan disegarkan.', 'error');
+          renderMainContent();
+        }
+      };
+
+      window.confirmChessPromotion = function (pieceCode) {
+        const ch = arcadeState.chess;
+        if (!ch.pendingPromotion) return;
+        const move = ch.pendingPromotion;
+        executeChessMove(move, pieceCode);
+      };
+
+      window.setChessMode = function (mode) {
+        initNewChessGame(mode, arcadeState.chess.aiLevel);
+        renderMainContent();
+      };
+
+      window.setChessAiLevel = function (lvl) {
+        initNewChessGame('ai', lvl);
+        renderMainContent();
+      };
+
+      window.toggleChessLocalFlip = function () {
+        arcadeState.chess.flipForLocal = !arcadeState.chess.flipForLocal;
+        renderMainContent();
+      };
+
+      window.setChessRemoteSide = function (side) {
+        arcadeState.chess.remoteSide = side;
+        renderMainContent();
+      };
+
+      window.copyChessSyncCode = function () {
+        const ch = arcadeState.chess;
+        const payload = {
+          v: 1,
+          b: ch.board,
+          t: ch.turn,
+          c: ch.castling,
+          e: ch.enPassant,
+          h: ch.history.slice(-6),
+          st: ch.status
+        };
+        const encoded = 'LAJU-CHESS:' + btoa(JSON.stringify(payload));
+        copyTextSafe(encoded, 'Kode posisi Catur disalin! Kirim ke WhatsApp rekanmu.');
+      };
+
+      window.shareChessWhatsApp = function () {
+        const ch = arcadeState.chess;
+        const lastNotation = ch.history.length ? ch.history[ch.history.length - 1] : 'Mulai Baru';
+        const payload = {
+          v: 1,
+          b: ch.board,
+          t: ch.turn,
+          c: ch.castling,
+          e: ch.enPassant,
+          h: ch.history.slice(-6),
+          st: ch.status
+        };
+        const encoded = 'LAJU-CHESS:' + btoa(JSON.stringify(payload));
+        const text = `♟️ *Tantangan Catur LAJU Arcade*\nLangkah terakhir: *${lastNotation}*\nGiliran: *${ch.turn === 'w' ? 'Putih' : 'Hitam'}*\n\nSalin kode berikut lalu tempel di menu Catur > Tantang Rekan Beda HP:\n${encoded}`;
+        window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+      };
+
+      window.importChessSyncCode = function () {
+        const input = document.getElementById('chess-import-input');
+        if (!input || !input.value.trim()) {
+          showToast('Tempel kode langkah Catur dari rekan terlebih dahulu.', 'warning');
+          return;
+        }
+        try {
+          let raw = input.value.trim();
+          const markerIdx = raw.indexOf('LAJU-CHESS:');
+          if (markerIdx !== -1) {
+            raw = raw.slice(markerIdx + 'LAJU-CHESS:'.length).trim();
+          }
+          const decoded = JSON.parse(atob(raw));
+          if (!decoded || !Array.isArray(decoded.b) || decoded.b.length !== 8) {
+            throw new Error('Format papan tidak valid');
+          }
+          const ch = arcadeState.chess;
+          ch.board = decoded.b;
+          ch.turn = decoded.t === 'b' ? 'b' : 'w';
+          ch.castling = decoded.c || { wK: false, wQ: false, bK: false, bQ: false };
+          ch.enPassant = decoded.e || null;
+          ch.history = Array.isArray(decoded.h) ? decoded.h : [];
+          ch.status = decoded.st || 'playing';
+          ch.selected = null;
+          ch.legalTargets = [];
+          ch.pendingPromotion = null;
+          showToast('Posisi Catur berhasil disinkronkan!');
+          renderMainContent();
+        } catch (err) {
+          showToast('Kode Catur tidak valid atau terpotong.', 'error');
+        }
+      };
+
+      // --- QUICK QUIZ IMPLEMENTATION ---
+      const NARRATIVE_BANK = [
+        {
+          q: 'Sebuah kedai menjual 45 cup kopi @Rp20.000 dengan biaya bahan Rp350.000. Berapa laba kotornya?',
+          ans: 'Rp550.000',
+          opts: ['Rp550.000', 'Rp600.000', 'Rp450.000', 'Rp900.000']
+        },
+        {
+          q: 'Stok susu tersisa 8 karton, pemakaian harian 3 karton, dan pengiriman butuh 2 hari. Kapan harus restock?',
+          ans: 'Hari ini juga',
+          opts: ['Hari ini juga', '3 hari lagi', 'Minggu depan', 'Setelah habis total']
+        },
+        {
+          q: 'Jika margin keuntungan bersih 25% dan omzet bulan ini Rp40.000.000, berapa profit bersihnya?',
+          ans: 'Rp10.000.000',
+          opts: ['Rp10.000.000', 'Rp8.000.000', 'Rp12.500.000', 'Rp15.000.000']
+        },
+        {
+          q: 'Pelanggan memesan paket event Rp3.000.000 dengan DP 40%. Berapa sisa pelunasan saat acara?',
+          ans: 'Rp1.800.000',
+          opts: ['Rp1.800.000', 'Rp1.200.000', 'Rp1.500.000', 'Rp2.000.000']
+        }
+      ];
+
+      function generateQuizQuestion(difficulty, index) {
+        // Every 4th question is a 10-second business narrative question
+        if (index % 4 === 0) {
+          const item = NARRATIVE_BANK[Math.floor(Math.random() * NARRATIVE_BANK.length)];
+          return {
+            type: 'narrative',
+            duration: 10,
+            text: item.q,
+            answer: item.ans,
+            options: item.opts.slice().sort(() => Math.random() - 0.5)
+          };
+        }
+
+        const ops = difficulty === 'easy' ? ['+', '-'] : ['+', '-', '×'];
+        const op = ops[Math.floor(Math.random() * ops.length)];
+        let a, b, ans;
+        if (difficulty === 'easy') {
+          a = Math.floor(Math.random() * 15) + 3;
+          b = Math.floor(Math.random() * 12) + 2;
+        } else if (difficulty === 'medium') {
+          a = Math.floor(Math.random() * 25) + 8;
+          b = Math.floor(Math.random() * 15) + 4;
+        } else {
+          a = Math.floor(Math.random() * 45) + 12;
+          b = Math.floor(Math.random() * 19) + 6;
+        }
+        if (op === '+') ans = a + b;
+        else if (op === '-') {
+          if (b > a) [a, b] = [b, a];
+          ans = a - b;
+        } else {
+          a = Math.min(a, difficulty === 'hard' ? 18 : 12);
+          b = Math.min(b, difficulty === 'hard' ? 14 : 9);
+          ans = a * b;
+        }
+        const opts = new Set([String(ans)]);
+        while (opts.size < 4) {
+          const offset = (Math.floor(Math.random() * 9) + 1) * (Math.random() < 0.5 ? -1 : 1);
+          const candidate = ans + offset;
+          if (candidate >= 0) opts.add(String(candidate));
+        }
+        return {
+          type: 'math',
+          duration: 6,
+          text: `${a} ${op} ${b} = ?`,
+          answer: String(ans),
+          options: Array.from(opts).sort(() => Math.random() - 0.5)
+        };
+      }
+
+      window.startQuickQuiz = function (difficulty = arcadeState.quiz.difficulty) {
+        clearAllGameTimers();
+        const q = arcadeState.quiz;
+        q.difficulty = difficulty;
+        q.running = true;
+        q.finished = false;
+        q.score = 0;
+        q.questionIndex = 1;
+        nextQuizStep();
+      };
+
+      function nextQuizStep() {
+        clearAllGameTimers();
+        const q = arcadeState.quiz;
+        if (q.questionIndex > q.totalQuestions) {
+          q.running = false;
+          q.finished = true;
+          const mult = q.difficulty === 'hard' ? 15 : q.difficulty === 'medium' ? 10 : 7;
+          const pts = Math.max(10, q.score * mult);
+          awardArcadePoints('Quick Quiz', pts, `Skor ${q.score}/${q.totalQuestions} (${q.difficulty.toUpperCase()})`);
+          renderMainContent();
+          return;
+        }
+        const generated = generateQuizQuestion(q.difficulty, q.questionIndex);
+        q.questionType = generated.type;
+        q.questionText = generated.text;
+        q.correctAnswer = generated.answer;
+        q.options = generated.options;
+        q.timeLeft = generated.duration;
+        renderMainContent();
+
+        runtimeTimers.quizInterval = setInterval(() => {
+          q.timeLeft -= 1;
+          if (q.timeLeft <= 0) {
+            q.questionIndex += 1;
+            nextQuizStep();
+          } else {
+            const timerEl = document.getElementById('quiz-timer-val');
+            if (timerEl) timerEl.textContent = q.timeLeft + 'd';
+          }
+        }, 1000);
+      }
+
+      window.submitQuizAnswer = function (val) {
+        const q = arcadeState.quiz;
+        if (!q.running) return;
+        if (String(val) === String(q.correctAnswer)) {
+          q.score += 1;
+        }
+        q.questionIndex += 1;
+        nextQuizStep();
+      };
+
+      // --- TIC-TAC-TOE IMPLEMENTATION ---
+      const TTT_LINES = [
+        [0,1,2],[3,4,5],[6,7,8],
+        [0,3,6],[1,4,7],[2,5,8],
+        [0,4,8],[2,4,6]
+      ];
+
+      function checkTttWinner(board) {
+        for (const line of TTT_LINES) {
+          const [a, b, c] = line;
+          if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+            return { winner: board[a], line };
+          }
+        }
+        if (board.every(cell => cell !== null)) {
+          return { winner: 'DRAW', line: [] };
+        }
+        return null;
+      }
+
+      window.resetTttGame = function (mode = arcadeState.ttt.mode, aiLevel = arcadeState.ttt.aiLevel) {
+        clearAllGameTimers();
+        arcadeState.ttt.mode = mode;
+        arcadeState.ttt.aiLevel = aiLevel;
+        arcadeState.ttt.board = Array(9).fill(null);
+        arcadeState.ttt.turn = 'X';
+        arcadeState.ttt.winner = null;
+        arcadeState.ttt.winningLine = [];
+        renderMainContent();
+      };
+
+      window.handleTttCellClick = function (idx) {
+        const t = arcadeState.ttt;
+        if (t.winner || t.board[idx]) return;
+        if (t.mode === 'ai' && t.turn === 'O') return;
+
+        t.board[idx] = t.turn;
+        const res = checkTttWinner(t.board);
+        if (res) {
+          t.winner = res.winner;
+          t.winningLine = res.line;
+          if (res.winner === 'X') awardArcadePoints('Tic-Tac-Toe', 30, 'Menang Tic-Tac-Toe');
+          else if (res.winner === 'DRAW') awardArcadePoints('Tic-Tac-Toe', 15, 'Seri Tic-Tac-Toe');
+          renderMainContent();
+          return;
+        }
+
+        t.turn = t.turn === 'X' ? 'O' : 'X';
+        renderMainContent();
+
+        if (t.mode === 'ai' && t.turn === 'O' && !t.winner) {
+          runtimeTimers.botTimeout = setTimeout(() => {
+            const empty = t.board.map((v, i) => v === null ? i : -1).filter(i => i !== -1);
+            if (empty.length === 0) return;
+            let chosen = -1;
+            if (t.aiLevel === 'easy') {
+              chosen = empty[Math.floor(Math.random() * empty.length)];
+            } else {
+              for (const sym of ['O', 'X']) {
+                for (const cell of empty) {
+                  const copy = t.board.slice();
+                  copy[cell] = sym;
+                  if (checkTttWinner(copy)?.winner === sym) {
+                    chosen = cell;
+                    break;
+                  }
+                }
+                if (chosen !== -1) break;
+              }
+              if (chosen === -1 && t.aiLevel === 'hard') {
+                const corners = [0, 2, 6, 8].filter(c => empty.includes(c));
+                if (empty.includes(4)) chosen = 4;
+                else if (corners.length) chosen = corners[Math.floor(Math.random() * corners.length)];
+              }
+              if (chosen === -1) {
+                chosen = empty.includes(4) ? 4 : empty[Math.floor(Math.random() * empty.length)];
+              }
+            }
+            t.board[chosen] = 'O';
+            const aiRes = checkTttWinner(t.board);
+            if (aiRes) {
+              t.winner = aiRes.winner;
+              t.winningLine = aiRes.line;
+              if (aiRes.winner === 'DRAW') awardArcadePoints('Tic-Tac-Toe', 15, 'Seri Melawan Bot');
+            } else {
+              t.turn = 'X';
+            }
+            renderMainContent();
+          }, 300);
+        }
+      };
+
+      window.copyTttChallengeCode = function () {
+        const t = arcadeState.ttt;
+        const code = 'LAJU-TTT:' + btoa(JSON.stringify({ b: t.board, t: t.turn }));
+        copyTextSafe(code, 'Kode tantangan Tic-Tac-Toe disalin!');
+      };
+
+      window.importTttChallengeCode = function () {
+        const inp = document.getElementById('ttt-import-input');
+        if (!inp || !inp.value.trim()) return;
+        try {
+          let raw = inp.value.trim();
+          const idx = raw.indexOf('LAJU-TTT:');
+          if (idx !== -1) raw = raw.slice(idx + 9).trim();
+          const parsed = JSON.parse(atob(raw));
+          if (!Array.isArray(parsed.b) || parsed.b.length !== 9) throw new Error('Invalid');
+          arcadeState.ttt.board = parsed.b;
+          arcadeState.ttt.turn = parsed.t === 'O' ? 'O' : 'X';
+          const res = checkTttWinner(arcadeState.ttt.board);
+          arcadeState.ttt.winner = res ? res.winner : null;
+          arcadeState.ttt.winningLine = res ? res.line : [];
+          showToast('Papan Tic-Tac-Toe disinkronkan!');
+          renderMainContent();
+        } catch (e) {
+          showToast('Kode Tic-Tac-Toe tidak valid.', 'error');
+        }
+      };
+
+      // Safe clipboard helper for iframe compatibility
+      function copyTextSafe(text, successMsg) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          showToast(successMsg || 'Berhasil disalin ke clipboard!');
+        } catch (err) {
+          showToast('Gagal menyalin otomatis. Silakan salin manual.', 'warning');
+        }
+      }
+
+      // Initialize chess board on first load
+      initNewChessGame('ai', 'medium');
+
+      // =========================================================================
+      // 5. RENDERING VIEWS (WITH STRICT ERROR BOUNDARIES)
+      // =========================================================================
+      function updateHeaderAndNav() {
+        const biz = getActiveBusiness();
+        const user = getActiveUser();
+
+        document.getElementById('header-biz-name').textContent = biz.name;
+        document.getElementById('header-biz-type').textContent = biz.mode;
+        document.getElementById('header-user-role').textContent = user.role;
+        document.getElementById('header-points-text').textContent = (user.points || 0) + ' pts';
+        document.getElementById('sidebar-points-badge').textContent = (user.points || 0) + ' pts';
+
+        const initials = user.name.split(' ').map(s => s[0]).join('').slice(0, 2).toUpperCase();
+        document.getElementById('header-user-initials').textContent = initials || 'LJ';
+
+        updateConnectionStatusUI();
+
+        // Desktop Sidebar Links
+        const desktopNav = document.getElementById('desktop-nav-links');
+        desktopNav.innerHTML = NAV_ITEMS.map(item => {
+          const active = appState.activeTab === item.id;
+          return `
+            <button onclick="navigateTo('${item.id}')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition ${
+              active
+                ? 'bg-emerald-700 text-white shadow-xs'
+                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+            }">
+              <span class="text-base">${item.icon}</span>
+              <span>${item.label}</span>
+            </button>
+          `;
+        }).join('');
+
+        // Mobile Bottom Bar (5 core items)
+        const bottomNav = document.getElementById('mobile-bottom-items');
+        bottomNav.innerHTML = NAV_ITEMS.filter(i => i.bottom).map(item => {
+          const active = appState.activeTab === item.id;
+          return `
+            <button onclick="navigateTo('${item.id}')" class="flex flex-col items-center justify-center gap-0.5 rounded-xl transition ${
+              active ? 'text-emerald-700 font-bold' : 'text-slate-500 font-medium hover:text-slate-800'
+            }">
+              <span class="text-lg leading-none ${active ? 'scale-110 transition-transform' : ''}">${item.icon}</span>
+              <span class="text-[10px] tracking-tight">${item.label}</span>
+            </button>
+          `;
+        }).join('');
+
+        // Mobile Top Sub-pills (Secondary tabs)
+        const subPills = document.getElementById('mobile-subnav-pills');
+        subPills.innerHTML = NAV_ITEMS.map(item => {
+          const active = appState.activeTab === item.id;
+          return `
+            <button onclick="navigateTo('${item.id}')" class="shrink-0 px-3 py-1 rounded-full text-xs font-semibold transition ${
+              active
+                ? 'bg-emerald-700 text-white'
+                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+            }">
+              ${item.icon} ${item.label}
+            </button>
+          `;
+        }).join('');
+      }
+
+      function updateConnectionStatusUI() {
+        const isOnline = typeof navigator !== 'undefined' ? navigator.onLine : true;
+        const cfg = appState.cloudConfig || {};
+        const hasCloudKey = Boolean((cfg.apiKey && cfg.apiKey.trim()) || (cfg.projectId && cfg.projectId.trim()));
+
+        const badge = document.getElementById('header-sync-badge');
+        const dot = document.getElementById('header-sync-dot');
+        const text = document.getElementById('header-sync-text');
+        if (!badge || !dot || !text) return;
+
+        if (!isOnline) {
+          badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200 transition';
+          dot.className = 'w-2 h-2 rounded-full bg-rose-500';
+          text.textContent = 'Offline (Lokal)';
+        } else if (hasCloudKey) {
+          badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition';
+          dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+          text.textContent = 'Online • Cloud Sync';
+        } else {
+          badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition';
+          dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+          text.textContent = 'Online • Belum Terhubung Cloud';
+        }
+      }
+
+      // --- FINANCE TAB ---
+      function renderFinanceTab() {
+        const biz = getActiveBusiness();
+        const trxs = appState.transactions.filter(t => t.business_id === biz.id);
+        const totalIn = trxs.filter(t => t.type === 'income').reduce((a, b) => a + Number(b.amount), 0);
+        const totalOut = trxs.filter(t => t.type === 'expense').reduce((a, b) => a + Number(b.amount), 0);
+        const allowedView = canAccess('view_finance');
+        const allowedEdit = canAccess('edit_finance');
+
+        return `
+          <div class="space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h1 class="text-lg sm:text-xl font-extrabold text-slate-900">💰 Buku Kas & Arus Keuangan</h1>
+                <p class="text-xs text-slate-500">Catatan pemasukan dan pengeluaran untuk <b>${escapeHtml(biz.name)}</b></p>
+              </div>
+              ${allowedEdit ? `
+                <button onclick="openAddTransactionModal()" class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-xs transition">
+                  + Catat Transaksi
+                </button>
+              ` : `<span class="text-[11px] font-bold px-3 py-1.5 rounded-xl bg-slate-100 text-slate-500">Mode Lihat Saja (${escapeHtml(getActiveUser().role)})</span>`}
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="bg-white p-4 rounded-2xl border border-slate-200">
+                <p class="text-xs text-slate-500">Total Pemasukan</p>
+                <p class="text-lg font-extrabold text-emerald-700 mt-1">${allowedView ? formatIDR(totalIn) : '••••••'}</p>
+              </div>
+              <div class="bg-white p-4 rounded-2xl border border-slate-200">
+                <p class="text-xs text-slate-500">Total Pengeluaran</p>
+                <p class="text-lg font-extrabold text-rose-600 mt-1">${allowedView ? formatIDR(totalOut) : '••••••'}</p>
+              </div>
+              <div class="bg-white p-4 rounded-2xl border border-slate-200">
+                <p class="text-xs text-slate-500">Saldo Bersih</p>
+                <p class="text-lg font-extrabold text-slate-900 mt-1">${allowedView ? formatIDR(totalIn - totalOut) : '••••••'}</p>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 divide-y divide-slate-100">
+              ${!allowedView ? `
+                <div class="p-8 text-center text-xs text-slate-500">Akses laporan keuangan dibatasi khusus untuk peran <b>Owner</b> dan <b>Admin</b>.</div>
+              ` : trxs.length === 0 ? `
+                <div class="p-8 text-center text-xs text-slate-400">Belum ada transaksi tercatat pada bisnis ini.</div>
+              ` : trxs.map(t => `
+                <div class="p-4 flex items-center justify-between gap-3">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                      <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${t.type === 'income' ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">
+                        ${t.type === 'income' ? 'Masuk' : 'Keluar'}
+                      </span>
+                      <span class="text-[11px] text-slate-400">${escapeHtml(t.date)} • ${escapeHtml(t.category)}</span>
+                    </div>
+                    <p class="text-xs sm:text-sm font-bold text-slate-900 mt-1 truncate">${escapeHtml(t.title)}</p>
+                  </div>
+                  <div class="flex items-center gap-3 shrink-0">
+                    <span class="text-xs sm:text-sm font-extrabold ${t.type === 'income' ? 'text-emerald-700' : 'text-rose-600'}">
+                      ${t.type === 'income' ? '+' : '-'}${formatIDR(t.amount)}
+                    </span>
+                    ${allowedEdit ? `<button onclick="deleteTransaction(${toJsArg(t.id)})" class="text-slate-400 hover:text-rose-600 text-xs font-bold p-1" title="Hapus">✕</button>` : ''}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      // --- DASHBOARD TAB ---
+      function renderDashboardTab() {
+        const biz = getActiveBusiness();
+        const user = getActiveUser();
+        const trxs = appState.transactions.filter(t => t.business_id === biz.id);
+        const invs = appState.inventory.filter(i => i.business_id === biz.id);
+        const schs = appState.schedules.filter(s => s.business_id === biz.id);
+        const tsks = appState.tasks.filter(t => t.business_id === biz.id);
+
+        const totalIncome = trxs.filter(t => t.type === 'income').reduce((a, b) => a + Number(b.amount), 0);
+        const totalExpense = trxs.filter(t => t.type === 'expense').reduce((a, b) => a + Number(b.amount), 0);
+        const netBalance = totalIncome - totalExpense;
+        const lowStockItems = invs.filter(i => Number(i.stock) <= Number(i.minStock));
+        const todaySchedules = schs.filter(s => s.date === todayStr(0));
+        const openTasks = tsks.filter(t => !t.done);
+
+        // Business Health Score (0-100)
+        let healthScore = 70;
+        if (netBalance > 0) healthScore += 15;
+        if (lowStockItems.length === 0) healthScore += 10;
+        else healthScore -= Math.min(20, lowStockItems.length * 7);
+        if (openTasks.length <= 2) healthScore += 5;
+        healthScore = Math.max(25, Math.min(99, healthScore));
+
+        const healthLabel = healthScore >= 80 ? 'Sangat Sehat' : healthScore >= 60 ? 'Stabil' : 'Perlu Perhatian';
+        const healthBadgeColor = healthScore >= 80 ? 'bg-emerald-100 text-emerald-800' : healthScore >= 60 ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800';
+
+        return `
+          <div class="space-y-6">
+            <!-- Hero Greeting & Health Score -->
+            <div class="bg-gradient-to-br from-emerald-800 via-emerald-700 to-teal-800 rounded-2xl p-5 sm:p-6 text-white shadow-md">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/15 text-emerald-50 mb-2">
+                    ${escapeHtml(biz.mode)} • Peran: ${escapeHtml(user.role)}
+                  </span>
+                  <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">Halo, ${escapeHtml(user.name)} 👋</h1>
+                  <p class="text-emerald-100 text-xs sm:text-sm mt-1">${escapeHtml(biz.tagline || 'Pantau performa operasional & tim hari ini.')}</p>
+                </div>
+                <div class="bg-white/12 backdrop-blur-xs border border-white/20 rounded-2xl p-4 flex items-center gap-4 shrink-0">
+                  <div>
+                    <p class="text-[11px] text-emerald-100 font-medium">Business Health Score</p>
+                    <div class="flex items-baseline gap-2 mt-0.5">
+                      <span class="text-3xl font-extrabold">${healthScore}</span>
+                      <span class="text-xs text-emerald-200">/ 100</span>
+                    </div>
+                    <span class="inline-block mt-1 text-[10px] font-bold px-2 py-0.5 rounded-full ${healthBadgeColor}">${healthLabel}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- KPI Cards -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+              <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs">
+                <p class="text-xs font-medium text-slate-500">Saldo Kas Bersih</p>
+                <p class="text-base sm:text-xl font-extrabold text-slate-900 mt-1 truncate">
+                  ${canAccess('view_finance') ? formatIDR(netBalance) : '••••••'}
+                </p>
+                <span class="text-[11px] text-emerald-700 font-semibold mt-1 inline-block">Arus kas aktif</span>
+              </div>
+              <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs">
+                <p class="text-xs font-medium text-slate-500">Pemasukan</p>
+                <p class="text-base sm:text-xl font-extrabold text-emerald-700 mt-1 truncate">
+                  ${canAccess('view_finance') ? formatIDR(totalIncome) : '••••••'}
+                </p>
+                <span class="text-[11px] text-slate-400 mt-1 inline-block">${trxs.filter(t => t.type === 'income').length} transaksi</span>
+              </div>
+              <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs">
+                <p class="text-xs font-medium text-slate-500">Stok Menipis</p>
+                <p class="text-base sm:text-xl font-extrabold ${lowStockItems.length > 0 ? 'text-amber-600' : 'text-slate-900'} mt-1">
+                  ${lowStockItems.length} Item
+                </p>
+                <button onclick="navigateTo('inventory')" class="text-[11px] text-emerald-700 font-semibold hover:underline mt-1">Cek inventori →</button>
+              </div>
+              <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs">
+                <p class="text-xs font-medium text-slate-500">Jadwal & Tugas</p>
+                <p class="text-base sm:text-xl font-extrabold text-slate-900 mt-1">
+                  ${todaySchedules.length} Jadwal • ${openTasks.length} Tugas
+                </p>
+                <button onclick="navigateTo('schedule')" class="text-[11px] text-emerald-700 font-semibold hover:underline mt-1">Buka agenda →</button>
+              </div>
+            </div>
+
+            <!-- Two Column Operational Summary -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <!-- Agenda Hari Ini -->
+              <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs">
+                <div class="flex items-center justify-between mb-3">
+                  <h2 class="font-bold text-slate-900 text-sm sm:text-base">📅 Agenda & Tugas Prioritas</h2>
+                  <button onclick="navigateTo('schedule')" class="text-xs font-semibold text-emerald-700 hover:underline">Lihat Semua</button>
+                </div>
+                <div class="space-y-2.5">
+                  ${openTasks.length === 0 ? `<p class="text-xs text-slate-400 py-4 text-center">Semua tugas tim sudah selesai! 🎉</p>` : openTasks.slice(0, 4).map(t => `
+                    <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
+                      <div class="flex items-center gap-2.5 min-w-0">
+                        <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTaskDone('${t.id}')" class="w-4 h-4 accent-emerald-700 rounded cursor-pointer" />
+                        <div class="min-w-0">
+                          <p class="text-xs sm:text-sm font-semibold text-slate-800 truncate">${escapeHtml(t.title)}</p>
+                          <p class="text-[11px] text-slate-500">PIC: ${escapeHtml(t.assignee)}</p>
+                        </div>
+                      </div>
+                      <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 shrink-0">${escapeHtml(t.priority)}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+
+              <!-- LAJU Arcade Teaser Card -->
+              <div class="bg-white rounded-2xl border border-emerald-200/80 p-5 shadow-2xs flex flex-col justify-between bg-gradient-to-br from-white to-emerald-50/40">
+                <div>
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Team Break & Engagement</span>
+                    <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">🏆 ${user.points || 0} pts</span>
+                  </div>
+                  <h2 class="font-extrabold text-slate-900 text-base sm:text-lg mt-2">🎮 LAJU Arcade — Catur, Quiz & Tic-Tac-Toe</h2>
+                  <p class="text-xs sm:text-sm text-slate-600 mt-1">
+                    Istirahat sejenak sambil asah strategi! Mainkan Catur lengkap melawan Bot AI, duel 2 pemain di 1 HP, atau tantang rekan via WhatsApp.
+                  </p>
+                </div>
+                <div class="mt-4 flex flex-wrap gap-2">
+                  <button onclick="openArcadeGame('chess')" class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition shadow-xs">
+                    ♟️ Main Catur Sekarang
+                  </button>
+                  <button onclick="navigateTo('arcade')" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold transition">
+                    Lihat Leaderboard
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // --- INVENTORY / SERVICES TAB ---
+      function renderInventoryTab() {
+        const biz = getActiveBusiness();
+        const items = appState.inventory.filter(i => i.business_id === biz.id);
+        return `
+          <div class="space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h1 class="text-lg sm:text-xl font-extrabold text-slate-900">📦 Stok Produk & Paket Jasa</h1>
+                <p class="text-xs text-slate-500">Katalog aktif untuk <b>${escapeHtml(biz.name)}</b></p>
+              </div>
+              <button onclick="openAddInventoryModal()" class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-xs transition">
+                + Tambah Item
+              </button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${items.length === 0 ? `<div class="col-span-full bg-white p-8 rounded-2xl border border-slate-200 text-center text-xs text-slate-400">Belum ada produk atau layanan terdaftar.</div>` : items.map(item => {
+                const isLow = Number(item.stock) <= Number(item.minStock);
+                return `
+                  <div class="bg-white p-4 rounded-2xl border ${isLow ? 'border-amber-300 bg-amber-50/30' : 'border-slate-200'} flex flex-col justify-between space-y-3">
+                    <div>
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">${escapeHtml(item.sku)}</span>
+                        ${isLow ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Stok Menipis</span>' : '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">Aman</span>'}
+                      </div>
+                      <h3 class="font-bold text-sm text-slate-900 mt-2">${escapeHtml(item.name)}</h3>
+                      <p class="text-xs font-extrabold text-emerald-700 mt-1">${formatIDR(item.price)} <span class="text-slate-400 font-normal">/ ${escapeHtml(item.unit)}</span></p>
+                    </div>
+                    <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
+                      <span class="text-xs text-slate-600">Sisa: <b>${item.stock}</b> ${escapeHtml(item.unit)}</span>
+                      <div class="flex items-center gap-1.5">
+                        <button onclick="adjustStock(${toJsArg(item.id)}, -1)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">-</button>
+                        <button onclick="adjustStock(${toJsArg(item.id)}, 1)" class="w-7 h-7 rounded-lg bg-emerald-700 hover:bg-emerald-800 font-bold text-white">+</button>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      // --- SCHEDULE & TASKS TAB ---
+      function renderScheduleTab() {
+        const biz = getActiveBusiness();
+        const schs = appState.schedules.filter(s => s.business_id === biz.id);
+        const tsks = appState.tasks.filter(t => t.business_id === biz.id);
+        return `
+          <div class="space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              <!-- Schedules -->
+              <div class="bg-white p-5 rounded-2xl border border-slate-200 space-y-4">
+                <div class="flex items-center justify-between">
+                  <h2 class="font-extrabold text-base text-slate-900">📅 Jadwal & Booking</h2>
+                  <button onclick="openAddScheduleModal()" class="px-3 py-1.5 rounded-xl bg-emerald-700 text-white text-xs font-bold">+ Jadwal</button>
+                </div>
+                <div class="space-y-2.5">
+                  ${schs.length === 0 ? `<p class="text-xs text-slate-400 text-center py-4">Belum ada jadwal tercatat.</p>` : schs.map(s => `
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-2">
+                      <div>
+                        <p class="text-xs sm:text-sm font-bold text-slate-900">${escapeHtml(s.title)}</p>
+                        <p class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(s.date)} • ${escapeHtml(s.time)} WIB • PIC: ${escapeHtml(s.pic)}</p>
+                      </div>
+                      <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">${escapeHtml(s.status)}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+
+              <!-- Team Tasks -->
+              <div class="bg-white p-5 rounded-2xl border border-slate-200 space-y-4">
+                <div class="flex items-center justify-between">
+                  <h2 class="font-extrabold text-base text-slate-900">✅ Daftar Tugas Tim</h2>
+                  <button onclick="openAddTaskModal()" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold">+ Tugas</button>
+                </div>
+                <div class="space-y-2.5">
+                  ${tsks.length === 0 ? `<p class="text-xs text-slate-400 text-center py-4">Belum ada tugas tim.</p>` : tsks.map(t => `
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-3">
+                      <div class="flex items-center gap-2.5 min-w-0">
+                        <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTaskDone(${toJsArg(t.id)})" class="w-4 h-4 accent-emerald-700 rounded cursor-pointer" />
+                        <div class="min-w-0">
+                          <p class="text-xs sm:text-sm font-semibold ${t.done ? 'line-through text-slate-400' : 'text-slate-900'} truncate">${escapeHtml(t.title)}</p>
+                          <p class="text-[11px] text-slate-500">PIC: ${escapeHtml(t.assignee)}</p>
+                        </div>
+                      </div>
+                      <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 shrink-0">${escapeHtml(t.priority)}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // --- CONTACTS (CUSTOMERS & SUPPLIERS) TAB ---
+      function renderContactsTab() {
+        const biz = getActiveBusiness();
+        const contacts = appState.contacts.filter(c => c.business_id === biz.id);
+        return `
+          <div class="space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h1 class="text-lg sm:text-xl font-extrabold text-slate-900">🤝 Pelanggan & Supplier</h1>
+                <p class="text-xs text-slate-500">Direktori kontak bisnis untuk <b>${escapeHtml(biz.name)}</b></p>
+              </div>
+              <button onclick="openAddContactModal()" class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-xs transition">
+                + Tambah Kontak
+              </button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${contacts.length === 0 ? `<div class="col-span-full bg-white p-8 rounded-2xl border border-slate-200 text-center text-xs text-slate-400">Belum ada data pelanggan atau supplier.</div>` : contacts.map(c => `
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 flex items-center justify-between gap-3">
+                  <div class="min-w-0">
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${c.roleType === 'Supplier' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-50 text-emerald-700'}">${escapeHtml(c.roleType)}</span>
+                    <h3 class="font-bold text-sm text-slate-900 mt-1.5 truncate">${escapeHtml(c.name)}</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(c.notes || '-')}</p>
+                  </div>
+                  <a href="https://wa.me/${encodeURIComponent(c.phone || '')}" target="_blank" rel="noopener" class="px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shrink-0">
+                    💬 WhatsApp
+                  </a>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      // --- MARKETING & CONTENT TAB ---
+      function renderMarketingTab() {
+        const biz = getActiveBusiness();
+        const campaigns = (appState.campaigns || []).filter(c => c.business_id === biz.id);
+
+        return `
+          <div class="space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h1 class="text-lg sm:text-xl font-extrabold text-slate-900">📣 Konten & Marketing</h1>
+                <p class="text-xs text-slate-500">Kelola draf kampanye promo & pesan perkenalan untuk <b>${escapeHtml(biz.name)}</b>.</p>
+              </div>
+              <button onclick="openAddCampaignModal()" class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-xs transition">
+                + Buat Draf Promo
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${campaigns.length === 0 ? `
+                <div class="col-span-full bg-white p-8 rounded-2xl border border-slate-200 text-center text-xs text-slate-400">
+                  Belum ada draf konten marketing. Klik "+ Buat Draf Promo" untuk mulai membuat materi promosi.
+                </div>
+              ` : campaigns.map(c => `
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 flex flex-col justify-between space-y-3">
+                  <div>
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800">${escapeHtml(c.channel)}</span>
+                      <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">${escapeHtml(c.status)}</span>
+                    </div>
+                    <h3 class="font-bold text-sm text-slate-900 mt-2">${escapeHtml(c.title)}</h3>
+                    <p class="text-xs text-slate-600 mt-2 p-3 rounded-xl bg-slate-50 border border-slate-100 leading-relaxed whitespace-pre-line">${escapeHtml(c.copyText)}</p>
+                  </div>
+                  <div class="flex gap-2 pt-1">
+                    <button onclick="copyCampaignText(${toJsArg(c.id)})" class="flex-1 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">
+                      📋 Salin Teks
+                    </button>
+                    <button onclick="shareCampaignWa(${toJsArg(c.id)})" class="flex-1 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">
+                      💬 Kirim WA
+                    </button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      // --- TEAM & SYNC TAB ---
+      function renderTeamTab() {
+        const biz = getActiveBusiness();
+        const members = getCurrentMembers();
+        const isOnline = typeof navigator !== 'undefined' ? navigator.onLine : true;
+        const cfg = appState.cloudConfig || { apiKey: '', projectId: '', databaseUrl: '', autoSync: true, lastSyncedAt: null };
+        const hasCloudKey = Boolean((cfg.apiKey && cfg.apiKey.trim()) || (cfg.projectId && cfg.projectId.trim()));
+
+        return `
+          <div class="space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h1 class="text-lg sm:text-xl font-extrabold text-slate-900">👥 Team Workspace, API Key & Cloud Sync</h1>
+                <p class="text-xs text-slate-500">Kode Ruang Tim: <span class="font-mono font-bold text-emerald-700">${escapeHtml(appState.teamSyncCode)}</span></p>
+              </div>
+              ${canAccess('manage_team') ? `<button onclick="openAddMemberModal()" class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">+ Tambah Anggota</button>` : ''}
+            </div>
+
+            <!-- Live Connection & Cloud API Key Card -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-xl ${isOnline ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'} flex items-center justify-center text-lg">
+                    ${isOnline ? '🌐' : '📴'}
+                  </div>
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <h2 class="font-extrabold text-sm text-slate-900">Status Koneksi & Sinkronisasi Tim</h2>
+                      <span class="inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-0.5 rounded-full ${
+                        !isOnline
+                          ? 'bg-rose-100 text-rose-800'
+                          : hasCloudKey
+                            ? 'bg-emerald-100 text-emerald-800'
+                            : 'bg-amber-100 text-amber-800'
+                      }">
+                        <span class="w-1.5 h-1.5 rounded-full ${!isOnline ? 'bg-rose-600' : hasCloudKey ? 'bg-emerald-600' : 'bg-amber-600'}"></span>
+                        ${!isOnline ? 'Offline (Penyimpanan Lokal)' : hasCloudKey ? 'Online • Cloud API Terhubung' : 'Online • Mode Lokal (API Key Kosong)'}
+                      </span>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-0.5">
+                      ${cfg.lastSyncedAt ? `Terakhir disinkronkan: ${escapeHtml(cfg.lastSyncedAt)}` : 'Masukkan API Key / Project ID Cloud agar data antar perangkat anggota tim saling terhubung.'}
+                    </p>
+                  </div>
+                </div>
+                <button onclick="triggerManualCloudSync()" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition">
+                  🔄 Sinkronkan Sekarang
+                </button>
+              </div>
+
+              <form onsubmit="saveCloudApiConfig(event)" class="space-y-3">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Cloud / Firebase API Key</label>
+                    <input id="cloud-api-key" type="password" value="${escapeHtml(cfg.apiKey || '')}" placeholder="AIzaSy... (Tempel API Key proyekmu)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Project ID / Kode Ruang Bersama</label>
+                    <input id="cloud-project-id" type="text" value="${escapeHtml(cfg.projectId || '')}" placeholder="contoh: laju-workspace-tim" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono" />
+                  </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-end">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Database URL / Endpoint (Opsional)</label>
+                    <input id="cloud-db-url" type="text" value="${escapeHtml(cfg.databaseUrl || '')}" placeholder="https://your-project.firebaseio.com" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono" />
+                  </div>
+                  <div class="flex flex-wrap gap-2">
+                    <button type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+                      💾 Simpan Konfigurasi API
+                    </button>
+                    ${hasCloudKey ? `
+                      <button type="button" onclick="disconnectCloudApi()" class="py-2.5 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition">
+                        Putuskan
+                      </button>
+                    ` : ''}
+                  </div>
+                </div>
+              </form>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 divide-y divide-slate-100">
+              ${members.map(m => `
+                <div class="p-4 flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-800 font-bold text-xs flex items-center justify-center relative">
+                      ${escapeHtml(m.name.slice(0, 2).toUpperCase())}
+                      <span class="w-2.5 h-2.5 rounded-full border-2 border-white ${m.id === appState.activeUserId && isOnline ? 'bg-emerald-500' : 'bg-slate-300'} absolute -bottom-0.5 -right-0.5"></span>
+                    </div>
+                    <div>
+                      <div class="flex items-center gap-2">
+                        <p class="text-sm font-bold text-slate-900">${escapeHtml(m.name)}</p>
+                        <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${m.id === appState.activeUserId && isOnline ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}">
+                          ${m.id === appState.activeUserId && isOnline ? 'Online' : 'Standby'}
+                        </span>
+                      </div>
+                      <p class="text-xs text-slate-500">Peran: <b>${escapeHtml(m.role)}</b> • 🏆 ${m.points || 0} pts</p>
+                    </div>
+                  </div>
+                  <button onclick="switchActiveUser('${m.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold ${m.id === appState.activeUserId ? 'bg-emerald-700 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+                    ${m.id === appState.activeUserId ? 'Aktif' : 'Gunakan Profil'}
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+
+            <!-- Backup & Restore JSON -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+              <h2 class="font-bold text-sm text-slate-900">💾 Backup & Restore Workspace (JSON)</h2>
+              <p class="text-xs text-slate-500">Ekspor seluruh data multi-bisnis untuk cadangan atau pindahkan ke perangkat lain.</p>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="exportWorkspaceJson()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">Salin JSON Backup</button>
+                <button onclick="openImportJsonModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">Restore dari JSON</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // --- BUSINESS OVERVIEW TAB ---
+      function renderOverviewTab() {
+        return `
+          <div class="space-y-5">
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <h1 class="text-lg sm:text-xl font-extrabold text-slate-900">🏢 Business Overview (Semua Unit Usaha)</h1>
+                <p class="text-xs text-slate-500">Perbandingan performa seluruh bisnis yang dikelola dalam workspace.</p>
+              </div>
+              <button onclick="openCreateBusinessModal()" class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">+ Bisnis Baru</button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${appState.businesses.map(b => {
+                const trxs = appState.transactions.filter(t => t.business_id === b.id);
+                const inc = trxs.filter(t => t.type === 'income').reduce((a, c) => a + Number(c.amount), 0);
+                const exp = trxs.filter(t => t.type === 'expense').reduce((a, c) => a + Number(c.amount), 0);
+                const isActive = b.id === appState.activeBusinessId;
+                return `
+                  <div class="bg-white p-5 rounded-2xl border ${isActive ? 'border-emerald-600 ring-2 ring-emerald-500/20' : 'border-slate-200'} space-y-3">
+                    <div class="flex items-center justify-between">
+                      <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800">${escapeHtml(b.mode)}</span>
+                      ${isActive ? `<span class="text-[11px] font-bold text-emerald-700">● Aktif</span>` : ''}
+                    </div>
+                    <div>
+                      <h3 class="font-extrabold text-base text-slate-900">${escapeHtml(b.name)}</h3>
+                      <p class="text-xs text-slate-500">${escapeHtml(b.tagline || '')}</p>
+                    </div>
+                    <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
+                      <span class="text-slate-500">Saldo Kas:</span>
+                      <span class="font-extrabold text-slate-900">${formatIDR(inc - exp)}</span>
+                    </div>
+                    <button onclick="switchBusiness('${b.id}')" class="w-full py-2.5 rounded-xl text-xs font-bold transition ${isActive ? 'bg-slate-100 text-slate-700' : 'bg-emerald-700 hover:bg-emerald-800 text-white'}">
+                      ${isActive ? 'Sedang Dibuka' : 'Buka Workspace Bisnis Ini'}
+                    </button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      // =========================================================================
+      // 6. LAJU ARCADE RENDERER (PROTECTED WITH ERROR BOUNDARY)
+      // =========================================================================
+      window.openArcadeGame = function (gameId) {
+        clearAllGameTimers();
+        appState.activeTab = 'arcade';
+        arcadeState.activeGame = gameId;
+        if (gameId === 'chess' && !arcadeState.chess.board) {
+          initNewChessGame('ai', 'medium');
+        }
+        saveState();
+        renderApp();
+      };
+
+      window.setLeaderboardFilter = function (cat) {
+        arcadeState.leaderboardFilter = cat;
+        renderMainContent();
+      };
+
+      function renderChessBoardHtml() {
+        const ch = arcadeState.chess;
+        const board = ch.board || createInitialChessBoard();
+        const shouldFlip = (ch.mode === 'local' && ch.flipForLocal && ch.turn === 'b') ||
+                           (ch.mode === 'remote' && ch.remoteSide === 'b');
+
+        const rows = shouldFlip ? [7,6,5,4,3,2,1,0] : [0,1,2,3,4,5,6,7];
+        const cols = shouldFlip ? [7,6,5,4,3,2,1,0] : [0,1,2,3,4,5,6,7];
+        const kingPos = (ch.status === 'check' || ch.status === 'checkmate') ? findKing(board, ch.turn) : null;
+
+        let gridHtml = '';
+        for (const r of rows) {
+          for (const c of cols) {
+            const isLight = (r + c) % 2 === 0;
+            const piece = board[r][c];
+            const isSelected = ch.selected && ch.selected.r === r && ch.selected.c === c;
+            const targetMove = ch.legalTargets.find(m => m.to.r === r && m.to.c === c);
+            const isLast = ch.lastMove && ((ch.lastMove.from.r === r && ch.lastMove.from.c === c) || (ch.lastMove.to.r === r && ch.lastMove.to.c === c));
+            const isCheckedKing = kingPos && kingPos.r === r && kingPos.c === c;
+
+            let bgClass = isLight ? 'bg-emerald-50/90' : 'bg-emerald-700/85';
+            if (isSelected) bgClass = 'bg-amber-300';
+            else if (isCheckedKing) bgClass = 'bg-rose-500';
+            else if (isLast) bgClass = isLight ? 'bg-lime-200' : 'bg-emerald-600';
+
+            const pieceGlyph = piece ? PIECE_UNICODE[piece] : '';
+            const pieceColorClass = piece
+              ? (piece[0] === 'w'
+                  ? 'text-white drop-shadow-[0_1.5px_1.5px_rgba(15,23,42,0.85)]'
+                  : 'text-slate-950 drop-shadow-[0_1px_0.5px_rgba(255,255,255,0.45)]')
+              : '';
+
+            gridHtml += `
+              <button type="button" onclick="handleChessSquareClick(${r}, ${c})"
+                class="chess-sq relative aspect-square flex items-center justify-center ${bgClass} focus:outline-none">
+                ${pieceGlyph ? `<span class="text-2xl sm:text-3xl md:text-4xl leading-none select-none ${pieceColorClass}">${pieceGlyph}</span>` : ''}
+                ${targetMove && !piece ? `<span class="w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-slate-900/35 pointer-events-none"></span>` : ''}
+                ${targetMove && piece ? `<span class="absolute inset-1 rounded-full border-[3px] border-amber-400 pointer-events-none"></span>` : ''}
+              </button>
+            `;
+          }
+        }
+        return gridHtml;
+      }
+
+      function renderChessView() {
+        const ch = arcadeState.chess;
+        const turnName = ch.turn === 'w' ? 'Putih (♔)' : 'Hitam (♚)';
+
+        let statusBanner = '';
+        if (ch.status === 'checkmate') {
+          statusBanner = `<div class="p-3 rounded-xl bg-emerald-800 text-white text-xs sm:text-sm font-extrabold text-center">🏆 SKAKMAT! ${ch.winner === 'w' ? 'Putih' : 'Hitam'} Memenangkan Pertandingan!</div>`;
+        } else if (ch.status === 'stalemate' || ch.status === 'draw') {
+          statusBanner = `<div class="p-3 rounded-xl bg-amber-600 text-white text-xs sm:text-sm font-extrabold text-center">🤝 PERMAINAN SERI (${ch.status === 'stalemate' ? 'Pat / Stalemate' : 'Material Tidak Cukup'})</div>`;
+        } else if (ch.status === 'check') {
+          statusBanner = `<div class="p-2.5 rounded-xl bg-rose-600 text-white text-xs font-extrabold text-center animate-pulse">⚠️ SKAK! Raja ${turnName} dalam ancaman!</div>`;
+        }
+
+        return `
+          <div class="space-y-4">
+            <!-- Top Navigation & Mode Selector -->
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <button onclick="openArcadeGame('hub')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">
+                  ← Kembali ke Arcade
+                </button>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold px-2.5 py-1 rounded-full ${ch.turn === 'w' ? 'bg-slate-100 text-slate-900 border border-slate-300' : 'bg-slate-900 text-white'}">
+                    Giliran: ${ch.aiThinking ? 'Bot Berpikir...' : turnName}
+                  </span>
+                  <button onclick="initNewChessGame('${ch.mode}', '${ch.aiLevel}'); renderMainContent();" class="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">
+                    🔄 Main Ulang
+                  </button>
+                </div>
+              </div>
+
+              <!-- 3 Modes Tabs -->
+              <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl">
+                <button onclick="setChessMode('ai')" class="py-2 px-2 rounded-lg text-[11px] sm:text-xs font-bold transition ${ch.mode === 'ai' ? 'bg-white text-emerald-800 shadow-2xs' : 'text-slate-600'}">
+                  🤖 Lawan Bot AI
+                </button>
+                <button onclick="setChessMode('local')" class="py-2 px-2 rounded-lg text-[11px] sm:text-xs font-bold transition ${ch.mode === 'local' ? 'bg-white text-emerald-800 shadow-2xs' : 'text-slate-600'}">
+                  👥 2 Pemain 1 HP
+                </button>
+                <button onclick="setChessMode('remote')" class="py-2 px-2 rounded-lg text-[11px] sm:text-xs font-bold transition ${ch.mode === 'remote' ? 'bg-white text-emerald-800 shadow-2xs' : 'text-slate-600'}">
+                  📲 Tantang Beda HP
+                </button>
+              </div>
+
+              <!-- Mode Sub-controls -->
+              ${ch.mode === 'ai' ? `
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                  <span class="text-xs text-slate-500 font-medium">Level Bot AI:</span>
+                  <div class="flex gap-1.5">
+                    ${[
+                      { id: 'easy', label: 'Santai' },
+                      { id: 'medium', label: 'Tangguh' },
+                      { id: 'hard', label: 'Master' }
+                    ].map(lvl => `
+                      <button onclick="setChessAiLevel('${lvl.id}')" class="px-3 py-1 rounded-lg text-xs font-bold border transition ${
+                        ch.aiLevel === lvl.id ? 'bg-emerald-700 text-white border-emerald-700' : 'bg-white text-slate-700 border-slate-200'
+                      }">${lvl.label}</button>
+                    `).join('')}
+                  </div>
+                </div>
+              ` : ch.mode === 'local' ? `
+                <div class="flex items-center justify-between pt-1">
+                  <span class="text-xs text-slate-500">Putar otomatis papan saat ganti giliran:</span>
+                  <button onclick="toggleChessLocalFlip()" class="px-3 py-1 rounded-lg text-xs font-bold ${ch.flipForLocal ? 'bg-emerald-700 text-white' : 'bg-slate-200 text-slate-700'}">
+                    ${ch.flipForLocal ? 'Aktif (Auto-Flip)' : 'Nonaktif'}
+                  </button>
+                </div>
+              ` : `
+                <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-2.5">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-xs font-bold text-emerald-900">Posisi Perangkatmu:</span>
+                    <div class="flex gap-1.5">
+                      <button onclick="setChessRemoteSide('w')" class="px-2.5 py-1 rounded-lg text-xs font-bold ${ch.remoteSide === 'w' ? 'bg-emerald-700 text-white' : 'bg-white text-slate-700 border border-slate-200'}">Putih (♔)</button>
+                      <button onclick="setChessRemoteSide('b')" class="px-2.5 py-1 rounded-lg text-xs font-bold ${ch.remoteSide === 'b' ? 'bg-emerald-700 text-white' : 'bg-white text-slate-700 border border-slate-200'}">Hitam (♚)</button>
+                    </div>
+                  </div>
+                  <div class="flex flex-wrap gap-2">
+                    <button onclick="copyChessSyncCode()" class="flex-1 py-2 px-3 rounded-xl bg-white border border-emerald-300 text-emerald-800 text-xs font-bold hover:bg-emerald-100">
+                      📋 Salin Kode Posisi
+                    </button>
+                    <button onclick="shareChessWhatsApp()" class="flex-1 py-2 px-3 rounded-xl bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800">
+                      💬 Kirim ke WhatsApp
+                    </button>
+                  </div>
+                  <div class="flex gap-1.5">
+                    <input id="chess-import-input" type="text" placeholder="Tempel kode LAJU-CHESS:... dari rekan" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs focus:outline-none focus:border-emerald-600" />
+                    <button onclick="importChessSyncCode()" class="px-3 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold">Muat</button>
+                  </div>
+                </div>
+              `}
+            </div>
+
+            ${statusBanner}
+
+            <!-- Promotion Modal Inline Banner -->
+            ${ch.pendingPromotion ? `
+              <div class="bg-amber-50 border-2 border-amber-400 p-4 rounded-2xl text-center space-y-2.5 shadow-md">
+                <p class="text-xs font-extrabold text-amber-900">✨ Promosi Pion! Pilih bidak pengganti:</p>
+                <div class="flex justify-center gap-3">
+                  ${['Q', 'R', 'B', 'N'].map(code => `
+                    <button onclick="confirmChessPromotion('${code}')" class="w-12 h-12 rounded-xl bg-white border border-amber-300 hover:bg-amber-100 text-2xl flex items-center justify-center shadow-xs">
+                      ${PIECE_UNICODE[ch.turn + code]}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+
+            <!-- Responsive Chess Board & Move History -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+              <div class="lg:col-span-7 flex flex-col items-center">
+                <!-- Captured by White -->
+                <div class="w-full max-w-[440px] flex items-center justify-between px-2 py-1 text-xs text-slate-600">
+                  <span class="font-semibold">Hitam: ${ch.capturedByB.map(p => PIECE_UNICODE[p]).join(' ') || '-'}</span>
+                </div>
+
+                <!-- 8x8 Board -->
+                <div class="w-full max-w-[440px] aspect-square grid grid-cols-8 rounded-2xl overflow-hidden border-4 border-emerald-900 shadow-lg bg-emerald-900">
+                  ${renderChessBoardHtml()}
+                </div>
+
+                <!-- Captured by Black -->
+                <div class="w-full max-w-[440px] flex items-center justify-between px-2 py-1 text-xs text-slate-600">
+                  <span class="font-semibold">Putih: ${ch.capturedByW.map(p => PIECE_UNICODE[p]).join(' ') || '-'}</span>
+                  <span class="text-[11px] text-slate-400">Ketuk bidak lalu ketuk titik tujuan</span>
+                </div>
+              </div>
+
+              <!-- Move Notation & Rules Info -->
+              <div class="lg:col-span-5 bg-white p-4 rounded-2xl border border-slate-200 space-y-3">
+                <div class="flex items-center justify-between">
+                  <h3 class="font-bold text-xs uppercase tracking-wider text-slate-700">📜 Riwayat Langkah (${ch.history.length})</h3>
+                  <span class="text-[11px] font-semibold text-emerald-700">Skakmat +75 pts</span>
+                </div>
+                <div class="max-h-48 overflow-y-auto bg-slate-50 rounded-xl p-3 border border-slate-100 text-xs font-mono">
+                  ${ch.history.length === 0
+                    ? `<p class="text-slate-400 font-sans text-center py-4">Belum ada langkah. Putih jalan lebih dulu.</p>`
+                    : `<div class="grid grid-cols-2 gap-1.5">${ch.history.map((mv, idx) => `
+                        <div class="px-2 py-1 rounded bg-white border border-slate-100">
+                          <span class="text-slate-400">${Math.floor(idx / 2) + 1}${idx % 2 === 0 ? '.' : '...'}</span>
+                          <span class="font-bold text-slate-800 ml-1">${escapeHtml(mv)}</span>
+                        </div>
+                      `).join('')}</div>`
+                  }
+                </div>
+                <div class="text-[11px] text-slate-500 leading-relaxed bg-emerald-50/60 p-3 rounded-xl border border-emerald-100">
+                  <b>Aturan Lengkap Aktif:</b> Validasi Skak & Skakmat, Rokade (Castling), En Passant, Promosi Pion, dan Seri otomatis.
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderQuizView() {
+        const q = arcadeState.quiz;
+        return `
+          <div class="max-w-lg mx-auto bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 space-y-5">
+            <div class="flex items-center justify-between">
+              <button onclick="openArcadeGame('hub')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">← Kembali</button>
+              <span class="text-xs font-extrabold text-emerald-700">⚡ Quick Quiz Matematika</span>
+            </div>
+
+            ${!q.running && !q.finished ? `
+              <div class="text-center space-y-4 py-4">
+                <div class="text-4xl">🧠</div>
+                <h2 class="text-lg font-extrabold text-slate-900">Pilih Tingkat Kesulitan</h2>
+                <p class="text-xs text-slate-500">Jawab 8 soal campuran Hitung Cepat (6 detik) & Studi Kasus Bisnis (10 detik).</p>
+                <div class="grid grid-cols-3 gap-2">
+                  <button onclick="startQuickQuiz('easy')" class="py-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-extrabold">Mudah</button>
+                  <button onclick="startQuickQuiz('medium')" class="py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold">Sedang</button>
+                  <button onclick="startQuickQuiz('hard')" class="py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold">Sulit</button>
+                </div>
+              </div>
+            ` : q.finished ? `
+              <div class="text-center space-y-4 py-4">
+                <div class="text-4xl">🎉</div>
+                <h2 class="text-xl font-extrabold text-slate-900">Kuis Selesai!</h2>
+                <p class="text-sm text-slate-600">Skor Benar: <b>${q.score}</b> dari <b>${q.totalQuestions}</b> soal</p>
+                <button onclick="startQuickQuiz(${toJsArg(q.difficulty)})" class="px-5 py-2.5 rounded-xl bg-emerald-700 text-white text-xs font-bold">Main Lagi</button>
+              </div>
+            ` : `
+              <div class="space-y-4">
+                <div class="flex items-center justify-between text-xs font-bold">
+                  <span class="text-slate-500">Soal ${q.questionIndex} / ${q.totalQuestions} • ${q.questionType === 'narrative' ? 'Studi Kasus (10d)' : 'Hitung Cepat (6d)'}</span>
+                  <span id="quiz-timer-val" class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">${q.timeLeft}d</span>
+                  <span class="text-emerald-700">Skor: ${q.score}</span>
+                </div>
+                <div class="p-5 sm:p-6 rounded-2xl bg-slate-900 text-white text-center ${q.questionType === 'narrative' ? 'text-sm sm:text-base leading-relaxed font-semibold' : 'text-2xl sm:text-3xl font-extrabold tracking-wide'}">
+                  ${escapeHtml(q.questionText)}
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  ${q.options.map(opt => `
+                    <button onclick="submitQuizAnswer(${toJsArg(opt)})" class="py-3.5 px-2 rounded-xl bg-emerald-50 hover:bg-emerald-700 hover:text-white border border-emerald-200 text-emerald-900 font-extrabold text-sm sm:text-base transition">
+                      ${escapeHtml(opt)}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            `}
+          </div>
+        `;
+      }
+
+      function renderTttView() {
+        const t = arcadeState.ttt;
+        return `
+          <div class="max-w-lg mx-auto bg-white p-5 rounded-2xl border border-slate-200 space-y-4">
+            <div class="flex items-center justify-between">
+              <button onclick="openArcadeGame('hub')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">← Kembali</button>
+              <button onclick="resetTttGame(${toJsArg(t.mode)}, ${toJsArg(t.aiLevel)})" class="px-3 py-1.5 rounded-xl bg-emerald-700 text-white text-xs font-bold">🔄 Reset</button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl">
+              <button onclick="resetTttGame('ai', ${toJsArg(t.aiLevel)})" class="py-2 rounded-lg text-xs font-bold ${t.mode === 'ai' ? 'bg-white text-emerald-800 shadow-2xs' : 'text-slate-600'}">🤖 Bot AI</button>
+              <button onclick="resetTttGame('local', ${toJsArg(t.aiLevel)})" class="py-2 rounded-lg text-xs font-bold ${t.mode === 'local' ? 'bg-white text-emerald-800 shadow-2xs' : 'text-slate-600'}">👥 2P 1 HP</button>
+              <button onclick="resetTttGame('remote', ${toJsArg(t.aiLevel)})" class="py-2 rounded-lg text-xs font-bold ${t.mode === 'remote' ? 'bg-white text-emerald-800 shadow-2xs' : 'text-slate-600'}">📲 Beda HP</button>
+            </div>
+
+            ${t.mode === 'ai' ? `
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-slate-500 font-medium">Level Bot:</span>
+                <div class="flex gap-1.5">
+                  ${[
+                    { id: 'easy', label: 'Santai' },
+                    { id: 'medium', label: 'Tangguh' },
+                    { id: 'hard', label: 'Master' }
+                  ].map(lvl => `
+                    <button onclick="resetTttGame('ai', ${toJsArg(lvl.id)})" class="px-2.5 py-1 rounded-lg font-bold border ${
+                      t.aiLevel === lvl.id ? 'bg-emerald-700 text-white border-emerald-700' : 'bg-white text-slate-700 border-slate-200'
+                    }">${lvl.label}</button>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+
+            <div class="text-center text-xs font-bold text-slate-700">
+              ${t.winner
+                ? (t.winner === 'DRAW' ? '🤝 Hasil Seri!' : `🏆 Pemenang: ${t.winner}`)
+                : `Giliran Pemain: ${t.turn}`}
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 max-w-[280px] mx-auto">
+              ${t.board.map((cell, idx) => {
+                const isWin = t.winningLine.includes(idx);
+                return `
+                  <button onclick="handleTttCellClick(${idx})" class="aspect-square rounded-2xl border-2 text-3xl font-extrabold flex items-center justify-center transition ${
+                    isWin ? 'bg-emerald-700 text-white border-emerald-800' : 'bg-slate-50 hover:bg-emerald-50 border-slate-200 text-slate-900'
+                  }">
+                    ${cell || ''}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            ${t.mode === 'remote' ? `
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                <button onclick="copyTttChallengeCode()" class="w-full py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold">📋 Salin Kode Langkah Tic-Tac-Toe</button>
+                <div class="flex gap-1.5">
+                  <input id="ttt-import-input" type="text" placeholder="Tempel kode LAJU-TTT:..." class="flex-1 px-3 py-1.5 rounded-xl border border-slate-300 text-xs" />
+                  <button onclick="importTttChallengeCode()" class="px-3 py-1.5 rounded-xl bg-slate-800 text-white text-xs font-bold">Muat</button>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      function renderArcadeTab() {
+        try {
+          if (arcadeState.activeGame === 'chess') return renderChessView();
+          if (arcadeState.activeGame === 'quiz') return renderQuizView();
+          if (arcadeState.activeGame === 'ttt') return renderTttView();
+
+          const biz = getActiveBusiness();
+          const members = getCurrentMembers().slice().sort((a, b) => (b.points || 0) - (a.points || 0));
+          const recentScores = appState.arcadeScores.filter(s => {
+            if (s.business_id !== biz.id) return false;
+            if (arcadeState.leaderboardFilter === 'ALL') return true;
+            return s.game.toLowerCase().includes(arcadeState.leaderboardFilter.toLowerCase());
+          });
+
+          return `
+            <div class="space-y-6">
+              <!-- Header -->
+              <div class="bg-gradient-to-r from-emerald-800 to-teal-800 rounded-2xl p-5 sm:p-6 text-white shadow-md">
+                <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/15">Team Engagement Hub</span>
+                <h1 class="text-xl sm:text-2xl font-extrabold mt-2">🎮 LAJU Arcade</h1>
+                <p class="text-xs sm:text-sm text-emerald-100 mt-1">Kumpulkan LAJU Points bersama tim melalui Catur, Quick Quiz, dan Tic-Tac-Toe.</p>
+              </div>
+
+              <!-- Game Cards -->
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- Chess Card -->
+                <div class="bg-white rounded-2xl border-2 border-emerald-600/80 p-5 shadow-xs flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between">
+                      <span class="text-3xl">♟️</span>
+                      <span class="text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">Baru • +75 Pts</span>
+                    </div>
+                    <h2 class="font-extrabold text-base text-slate-900 mt-3">Catur (Chess) Pro</h2>
+                    <p class="text-xs text-slate-500 mt-1">Aturan catur resmi lengkap (Skakmat, Rokade, En Passant). Main lawan Bot AI, 2P 1 HP, atau tantang rekan via WhatsApp.</p>
+                  </div>
+                  <button onclick="openArcadeGame('chess')" class="mt-4 w-full py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition">
+                    Mainkan Catur
+                  </button>
+                </div>
+
+                <!-- Quick Quiz Card -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between">
+                      <span class="text-3xl">⚡</span>
+                      <span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">Fokus Cepat</span>
+                    </div>
+                    <h2 class="font-extrabold text-base text-slate-900 mt-3">Quick Quiz Matematika</h2>
+                    <p class="text-xs text-slate-500 mt-1">Tantangan berhitung kilat 6 detik per soal dengan 3 tingkat kesulitan.</p>
+                  </div>
+                  <button onclick="openArcadeGame('quiz')" class="mt-4 w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+                    Mulai Quiz
+                  </button>
+                </div>
+
+                <!-- Tic-Tac-Toe Card -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between">
+                      <span class="text-3xl">⭕</span>
+                      <span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">Duel Singkat</span>
+                    </div>
+                    <h2 class="font-extrabold text-base text-slate-900 mt-3">Tic-Tac-Toe</h2>
+                    <p class="text-xs text-slate-500 mt-1">Duel cepat 3x3 melawan Bot AI, 2 pemain 1 HP, atau kirim kode tantangan.</p>
+                  </div>
+                  <button onclick="openArcadeGame('ttt')" class="mt-4 w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+                    Main Tic-Tac-Toe
+                  </button>
+                </div>
+              </div>
+
+              <!-- Leaderboard & Activity -->
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div class="bg-white rounded-2xl border border-slate-200 p-5">
+                  <h3 class="font-bold text-sm text-slate-900 mb-3">🏆 Klasemen Poin Tim (${escapeHtml(biz.name)})</h3>
+                  <div class="space-y-2">
+                    ${members.map((m, i) => `
+                      <div class="flex items-center justify-between p-3 rounded-xl ${i === 0 ? 'bg-emerald-50 border border-emerald-200' : 'bg-slate-50'}">
+                        <div class="flex items-center gap-3">
+                          <span class="w-6 h-6 rounded-full ${i === 0 ? 'bg-emerald-700 text-white' : 'bg-slate-200 text-slate-700'} text-xs font-extrabold flex items-center justify-center">${i + 1}</span>
+                          <div>
+                            <p class="text-xs sm:text-sm font-bold text-slate-900">${escapeHtml(m.name)}</p>
+                            <p class="text-[11px] text-slate-500">${escapeHtml(m.role)}</p>
+                          </div>
+                        </div>
+                        <span class="text-xs sm:text-sm font-extrabold text-emerald-700">${m.points || 0} pts</span>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 p-5">
+                  <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <h3 class="font-bold text-sm text-slate-900">📜 Riwayat Skor Terbaru</h3>
+                    <div class="flex gap-1">
+                      ${['ALL', 'Chess', 'Quiz', 'Tic'].map(f => `
+                        <button onclick="setLeaderboardFilter('${f}')" class="px-2 py-1 rounded-lg text-[10px] font-bold ${
+                          arcadeState.leaderboardFilter === f ? 'bg-emerald-700 text-white' : 'bg-slate-100 text-slate-600'
+                        }">${f === 'ALL' ? 'Semua' : f}</button>
+                      `).join('')}
+                    </div>
+                  </div>
+                  <div class="space-y-2">
+                    ${recentScores.length === 0 ? `<p class="text-xs text-slate-400 py-4 text-center">Belum ada riwayat permainan pada filter ini.</p>` : recentScores.slice(0, 5).map(s => `
+                      <div class="p-3 rounded-xl bg-slate-50 flex items-center justify-between gap-2 text-xs">
+                        <div>
+                          <p class="font-bold text-slate-800">${escapeHtml(s.playerName)} • <span class="text-emerald-700">${escapeHtml(s.game)}</span></p>
+                          <p class="text-[11px] text-slate-500">${escapeHtml(s.detail)}</p>
+                        </div>
+                        <span class="font-extrabold text-emerald-700 shrink-0">+${s.points} pts</span>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        } catch (err) {
+          console.error('Arcade render error:', err);
+          return `
+            <div class="bg-white p-6 rounded-2xl border border-rose-200 text-center space-y-3 max-w-md mx-auto">
+              <p class="text-2xl">🛠️</p>
+              <h2 class="font-bold text-slate-900 text-sm">Memulihkan Modul LAJU Arcade</h2>
+              <p class="text-xs text-slate-500">Terjadi kendala sementara saat memuat papan permainan.</p>
+              <button onclick="openArcadeGame('hub')" class="px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold">Muat Ulang Arcade</button>
+            </div>
+          `;
+        }
+      }
+
+      // =========================================================================
+      // 7. MAIN RENDER ORCHESTRATOR & CRUD MODALS
+      // =========================================================================
+      function renderMainContent() {
+        const container = document.getElementById('main-content');
+        if (!container) return;
+        try {
+          switch (appState.activeTab) {
+            case 'dashboard': container.innerHTML = renderDashboardTab(); break;
+            case 'finance': container.innerHTML = renderFinanceTab(); break;
+            case 'inventory': container.innerHTML = renderInventoryTab(); break;
+            case 'schedule': container.innerHTML = renderScheduleTab(); break;
+            case 'marketing': container.innerHTML = renderMarketingTab(); break;
+            case 'contacts': container.innerHTML = renderContactsTab(); break;
+            case 'team': container.innerHTML = renderTeamTab(); break;
+            case 'overview': container.innerHTML = renderOverviewTab(); break;
+            case 'arcade': container.innerHTML = renderArcadeTab(); break;
+            default: container.innerHTML = renderDashboardTab();
+          }
+        } catch (err) {
+          console.error('Render error:', err);
+          container.innerHTML = `
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 text-center space-y-3">
+              <h2 class="font-bold text-slate-900">Terjadi Kendala Tampilan</h2>
+              <p class="text-xs text-slate-500">${escapeHtml(err.message)}</p>
+              <button onclick="navigateTo('dashboard')" class="px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold">Kembali ke Beranda</button>
+            </div>
+          `;
+        }
+      }
+
+      function renderApp() {
+        updateHeaderAndNav();
+        renderMainContent();
+      }
+
+      // --- MODAL HELPERS ---
+      function openModal(title, bodyHtml) {
+        document.getElementById('modal-title').textContent = title;
+        document.getElementById('modal-body').innerHTML = bodyHtml;
+        const root = document.getElementById('modal-root');
+        root.classList.remove('hidden');
+        root.classList.add('flex');
+      }
+
+      window.closeModal = function () {
+        const root = document.getElementById('modal-root');
+        root.classList.add('hidden');
+        root.classList.remove('flex');
+      };
+
+      window.openBusinessSwitcherModal = function () {
+        const list = appState.businesses.map(b => `
+          <button onclick="switchBusiness('${b.id}')" class="w-full text-left p-3.5 rounded-xl border ${
+            b.id === appState.activeBusinessId ? 'border-emerald-600 bg-emerald-50/70' : 'border-slate-200 hover:bg-slate-50'
+          } flex items-center justify-between">
+            <div>
+              <p class="font-bold text-sm text-slate-900">${escapeHtml(b.name)}</p>
+              <p class="text-xs text-slate-500">${escapeHtml(b.mode)}</p>
+            </div>
+            ${b.id === appState.activeBusinessId ? '<span class="text-xs font-bold text-emerald-700">Aktif</span>' : ''}
+          </button>
+        `).join('');
+
+        openModal('Pilih Unit Bisnis', `
+          <div class="space-y-2.5">${list}</div>
+          <button onclick="openCreateBusinessModal()" class="w-full py-2.5 rounded-xl bg-emerald-700 text-white text-xs font-bold mt-2">+ Buat Bisnis Baru</button>
+        `);
+      };
+
+      window.switchBusiness = function (bizId) {
+        clearAllGameTimers();
+        appState.activeBusinessId = bizId;
+        const members = appState.members.filter(m => m.business_id === bizId);
+        if (members.length > 0) appState.activeUserId = members[0].id;
+        saveState();
+        closeModal();
+        renderApp();
+        showToast('Berhasil berpindah unit bisnis!');
+      };
+
+      window.openCreateBusinessModal = function () {
+        openModal('Tambah Bisnis Baru', `
+          <form onsubmit="submitCreateBusiness(event)" class="space-y-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Nama Bisnis</label>
+              <input id="new-biz-name" required placeholder="Contoh: Laju Bakery" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Mode Operasional</label>
+              <select id="new-biz-mode" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
+                <option value="Produk / Retail">Produk / Retail</option>
+                <option value="Jasa / Photobooth">Jasa / Photobooth</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Deskripsi Singkat</label>
+              <input id="new-biz-tagline" placeholder="Catatan singkat unit bisnis" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-700 text-white text-xs font-bold">Simpan & Buka Bisnis</button>
+          </form>
+        `);
+      };
+
+      window.submitCreateBusiness = function (e) {
+        e.preventDefault();
+        const name = document.getElementById('new-biz-name').value.trim();
+        const mode = document.getElementById('new-biz-mode').value;
+        const tagline = document.getElementById('new-biz-tagline').value.trim();
+        if (!name) return;
+        const newBizId = uid('biz');
+        const currentUser = getActiveUser();
+        appState.businesses.push({ id: newBizId, name, mode, tagline, createdAt: todayStr(0) });
+        appState.members.push({
+          id: uid('usr'),
+          business_id: newBizId,
+          name: currentUser.name,
+          role: 'Owner',
+          phone: currentUser.phone || '6281234567890',
+          points: currentUser.points || 0
+        });
+        switchBusiness(newBizId);
+      };
+
+      window.openRoleSwitcherModal = function () {
+        const members = getCurrentMembers();
+        openModal('Ganti Profil / Peran RBAC', `
+          <p class="text-xs text-slate-500">Uji pembatasan akses peran (Owner, Admin, Staff) pada bisnis ini:</p>
+          <div class="space-y-2">
+            ${members.map(m => `
+              <button onclick="switchActiveUser('${m.id}')" class="w-full p-3 rounded-xl border ${
+                m.id === appState.activeUserId ? 'border-emerald-600 bg-emerald-50' : 'border-slate-200'
+              } flex items-center justify-between text-left">
+                <div>
+                  <p class="font-bold text-xs text-slate-900">${escapeHtml(m.name)}</p>
+                  <p class="text-[11px] text-slate-500">Role: <b>${escapeHtml(m.role)}</b></p>
+                </div>
+                <span class="text-xs font-bold text-emerald-700">${m.points || 0} pts</span>
+              </button>
+            `).join('')}
+          </div>
+        `);
+      };
+
+      window.switchActiveUser = function (userId) {
+        appState.activeUserId = userId;
+        saveState();
+        closeModal();
+        renderApp();
+        showToast(`Profil aktif diubah ke ${getActiveUser().name} (${getActiveUser().role})`);
+      };
+
+      window.openAddTransactionModal = function () {
+        openModal('Catat Transaksi Baru', `
+          <form onsubmit="submitAddTransaction(event)" class="space-y-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Jenis Transaksi</label>
+              <select id="trx-type" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
+                <option value="income">Pemasukan (+)</option>
+                <option value="expense">Pengeluaran (-)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Keterangan</label>
+              <input id="trx-title" required placeholder="Contoh: Penjualan Paket Sore" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Kategori</label>
+              <input id="trx-cat" required value="Operasional" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Nominal (Rp)</label>
+              <input id="trx-amount" type="number" min="1" required placeholder="150000" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-700 text-white text-xs font-bold">Simpan Transaksi</button>
+          </form>
+        `);
+      };
+
+      window.submitAddTransaction = function (e) {
+        e.preventDefault();
+        appState.transactions.unshift({
+          id: uid('trx'),
+          business_id: getActiveBusiness().id,
+          type: document.getElementById('trx-type').value,
+          title: document.getElementById('trx-title').value.trim(),
+          category: document.getElementById('trx-cat').value.trim(),
+          amount: Number(document.getElementById('trx-amount').value),
+          date: todayStr(0)
+        });
+        saveState();
+        closeModal();
+        renderApp();
+        showToast('Transaksi berhasil disimpan!');
+      };
+
+      window.deleteTransaction = function (id) {
+        appState.transactions = appState.transactions.filter(t => t.id !== id);
+        saveState();
+        renderApp();
+        showToast('Transaksi dihapus.');
+      };
+
+      window.openAddInventoryModal = function () {
+        openModal('Tambah Item Stok / Layanan', `
+          <form onsubmit="submitAddInventory(event)" class="space-y-3">
+            <input id="inv-name" required placeholder="Nama Produk / Paket" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+            <div class="grid grid-cols-2 gap-2">
+              <input id="inv-sku" required placeholder="Kode SKU" class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+              <input id="inv-unit" required placeholder="Satuan (pcs/sesi)" class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <input id="inv-stock" type="number" required placeholder="Stok Awal" class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+              <input id="inv-min" type="number" required placeholder="Stok Min" class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+              <input id="inv-price" type="number" required placeholder="Harga" class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-700 text-white text-xs font-bold">Simpan Item</button>
+          </form>
+        `);
+      };
+
+      window.submitAddInventory = function (e) {
+        e.preventDefault();
+        appState.inventory.push({
+          id: uid('inv'),
+          business_id: getActiveBusiness().id,
+          name: document.getElementById('inv-name').value.trim(),
+          sku: document.getElementById('inv-sku').value.trim(),
+          unit: document.getElementById('inv-unit').value.trim(),
+          stock: Number(document.getElementById('inv-stock').value),
+          minStock: Number(document.getElementById('inv-min').value),
+          price: Number(document.getElementById('inv-price').value)
+        });
+        saveState();
+        closeModal();
+        renderApp();
+        showToast('Item berhasil ditambahkan!');
+      };
+
+      window.adjustStock = function (id, delta) {
+        const item = appState.inventory.find(i => i.id === id);
+        if (!item) return;
+        item.stock = Math.max(0, Number(item.stock) + delta);
+        saveState();
+        renderApp();
+      };
+
+      window.openAddScheduleModal = function () {
+        openModal('Tambah Jadwal / Booking', `
+          <form onsubmit="submitAddSchedule(event)" class="space-y-3">
+            <input id="sch-title" required placeholder="Judul Jadwal / Booking" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+            <div class="grid grid-cols-2 gap-2">
+              <input id="sch-date" type="date" value="${todayStr(0)}" required class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+              <input id="sch-time" type="time" value="10:00" required class="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+            </div>
+            <input id="sch-pic" required value="${escapeHtml(getActiveUser().name)}" placeholder="Penanggung Jawab" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-700 text-white text-xs font-bold">Simpan Jadwal</button>
+          </form>
+        `);
+      };
+
+      window.submitAddSchedule = function (e) {
+        e.preventDefault();
+        appState.schedules.unshift({
+          id: uid('sch'),
+          business_id: getActiveBusiness().id,
+          title: document.getElementById('sch-title').value.trim(),
+          date: document.getElementById('sch-date').value,
+          time: document.getElementById('sch-time').value,
+          pic: document.getElementById('sch-pic').value.trim(),
+          status: 'Terjadwal'
+        });
+        saveState();
+        closeModal();
+        renderApp();
+        showToast('Jadwal berhasil ditambahkan!');
+      };
+
+      window.openAddTaskModal = function () {
+        openModal('Tambah Tugas Tim', `
+          <form onsubmit="submitAddTask(event)" class="space-y-3">
+            <input id="tsk-title" required placeholder="Deskripsi tugas..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+            <input id="tsk-assignee" required value="${escapeHtml(getActiveUser().name)}" placeholder="Nama PIC" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+            <select id="tsk-prio" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
+              <option value="Tinggi">Prioritas Tinggi</option>
+              <option value="Sedang" selected>Prioritas Sedang</option>
+              <option value="Rendah">Prioritas Rendah</option>
+            </select>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-700 text-white text-xs font-bold">Simpan Tugas</button>
+          </form>
+        `);
+      };
+
+      window.submitAddTask = function (e) {
+        e.preventDefault();
+        appState.tasks.unshift({
+          id: uid('tsk'),
+          business_id: getActiveBusiness().id,
+          title: document.getElementById('tsk-title').value.trim(),
+          assignee: document.getElementById('tsk-assignee').value.trim(),
+          priority: document.getElementById('tsk-prio').value,
+          done: false
+        });
+        saveState();
+        closeModal();
+        renderApp();
+        showToast('Tugas baru ditambahkan!');
+      };
+
+      window.toggleTaskDone = function (id) {
+        const t = appState.tasks.find(item => item.id === id);
+        if (!t) return;
+        t.done = !t.done;
+        saveState();
+        renderApp();
+      };
+
+      window.openAddContactModal = function () {
+        openModal('Tambah Pelanggan / Supplier', `
+          <form onsubmit="submitAddContact(event)" class="space-y-3">
+            <input id="cnt-name" required placeholder="Nama Mitra / Pelanggan" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+            <select id="cnt-type" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
+              <option value="Pelanggan">Pelanggan</option>
+              <option value="Supplier">Supplier</option>
+            </select>
+            <input id="cnt-phone" required placeholder="No. WhatsApp (628...)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+            <input id="cnt-notes" placeholder="Catatan singkat" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-700 text-white text-xs font-bold">Simpan Kontak</button>
+          </form>
+        `);
+      };
+
+      window.submitAddContact = function (e) {
+        e.preventDefault();
+        appState.contacts.unshift({
+          id: uid('cnt'),
+          business_id: getActiveBusiness().id,
+          name: document.getElementById('cnt-name').value.trim(),
+          roleType: document.getElementById('cnt-type').value,
+          phone: document.getElementById('cnt-phone').value.trim(),
+          notes: document.getElementById('cnt-notes').value.trim()
+        });
+        saveState();
+        closeModal();
+        renderApp();
+        showToast('Kontak mitra/pelanggan berhasil disimpan!');
+      };
+
+      window.openAddCampaignModal = function () {
+        openModal('Buat Draf Konten & Promo', `
+          <form onsubmit="submitAddCampaign(event)" class="space-y-3">
+            <input id="cmp-title" required placeholder="Judul Kampanye Promo" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+            <input id="cmp-channel" required value="WhatsApp & Instagram" placeholder="Channel (IG / TikTok / WA)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+            <textarea id="cmp-copy" rows="4" required placeholder="Tulis naskah promosi / pesan perkenalan di sini..." class="w-full p-3 rounded-xl border border-slate-300 text-xs"></textarea>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-700 text-white text-xs font-bold">Simpan Draf</button>
+          </form>
+        `);
+      };
+
+      window.submitAddCampaign = function (e) {
+        e.preventDefault();
+        if (!Array.isArray(appState.campaigns)) appState.campaigns = [];
+        appState.campaigns.unshift({
+          id: uid('cmp'),
+          business_id: getActiveBusiness().id,
+          title: document.getElementById('cmp-title').value.trim(),
+          channel: document.getElementById('cmp-channel').value.trim(),
+          status: 'Aktif',
+          copyText: document.getElementById('cmp-copy').value.trim()
+        });
+        saveState();
+        closeModal();
+        renderApp();
+        showToast('Draf promosi berhasil disimpan!');
+      };
+
+      window.copyCampaignText = function (id) {
+        const cmp = (appState.campaigns || []).find(c => c.id === id);
+        if (!cmp) return;
+        copyTextSafe(cmp.copyText, 'Teks promosi berhasil disalin!');
+      };
+
+      window.shareCampaignWa = function (id) {
+        const cmp = (appState.campaigns || []).find(c => c.id === id);
+        if (!cmp) return;
+        window.open(`https://wa.me/?text=${encodeURIComponent(cmp.copyText)}`, '_blank');
+      };
+
+      window.openAddMemberModal = function () {
+        openModal('Tambah Anggota Tim', `
+          <form onsubmit="submitAddMember(event)" class="space-y-3">
+            <input id="mem-name" required placeholder="Nama Lengkap" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+            <select id="mem-role" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
+              <option value="Staff">Staff</option>
+              <option value="Admin">Admin</option>
+              <option value="Owner">Owner</option>
+            </select>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-700 text-white text-xs font-bold">Tambahkan ke Tim</button>
+          </form>
+        `);
+      };
+
+      window.submitAddMember = function (e) {
+        e.preventDefault();
+        appState.members.push({
+          id: uid('usr'),
+          business_id: getActiveBusiness().id,
+          name: document.getElementById('mem-name').value.trim(),
+          role: document.getElementById('mem-role').value,
+          phone: '6281200000000',
+          points: 0
+        });
+        saveState();
+        closeModal();
+        renderApp();
+        showToast('Anggota tim ditambahkan!');
+      };
+
+      window.exportWorkspaceJson = function () {
+        copyTextSafe(JSON.stringify(appState), 'Data backup JSON disalin ke clipboard!');
+      };
+
+      window.openImportJsonModal = function () {
+        openModal('Restore Workspace dari JSON', `
+          <textarea id="json-restore-area" rows="5" placeholder="Tempel JSON backup di sini..." class="w-full p-3 rounded-xl border border-slate-300 text-xs font-mono"></textarea>
+          <button onclick="submitImportJson()" class="w-full py-2.5 rounded-xl bg-emerald-700 text-white text-xs font-bold">Pulihkan Data</button>
+        `);
+      };
+
+      window.submitImportJson = function () {
+        try {
+          const parsed = JSON.parse(document.getElementById('json-restore-area').value);
+          if (!parsed || !Array.isArray(parsed.businesses)) throw new Error('Invalid');
+          appState = Object.assign(createDefaultState(), parsed);
+          saveState();
+          closeModal();
+          renderApp();
+          showToast('Data workspace berhasil dipulihkan!');
+        } catch (err) {
+          showToast('Format JSON tidak valid.', 'error');
+        }
+      };
+
+      window.saveCloudApiConfig = function (e) {
+        e.preventDefault();
+        const apiKey = (document.getElementById('cloud-api-key')?.value || '').trim();
+        const projectId = (document.getElementById('cloud-project-id')?.value || '').trim();
+        const databaseUrl = (document.getElementById('cloud-db-url')?.value || '').trim();
+
+        if (!apiKey && !projectId) {
+          showToast('Isi minimal API Key atau Project ID Cloud untuk menghubungkan tim.', 'warning');
+          return;
+        }
+
+        const nowLabel = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
+        appState.cloudConfig = {
+          apiKey,
+          projectId,
+          databaseUrl,
+          autoSync: true,
+          lastSyncedAt: nowLabel
+        };
+        saveState();
+        renderApp();
+        showToast('Konfigurasi API Cloud tersimpan & ruang tim terhubung!');
+      };
+
+      window.disconnectCloudApi = function () {
+        appState.cloudConfig = {
+          apiKey: '',
+          projectId: '',
+          databaseUrl: '',
+          autoSync: false,
+          lastSyncedAt: null
+        };
+        saveState();
+        renderApp();
+        showToast('Koneksi Cloud API diputuskan (beralih ke mode lokal).', 'warning');
+      };
+
+      window.triggerManualCloudSync = function () {
+        const isOnline = typeof navigator !== 'undefined' ? navigator.onLine : true;
+        if (!isOnline) {
+          showToast('Perangkat sedang Offline. Perubahan disimpan aman secara lokal.', 'warning');
+          return;
+        }
+        const cfg = appState.cloudConfig || {};
+        if (!cfg.apiKey && !cfg.projectId) {
+          showToast('Masukkan API Key / Project ID terlebih dahulu di bawah ini.', 'warning');
+          return;
+        }
+        cfg.lastSyncedAt = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' WIB';
+        appState.cloudConfig = cfg;
+        saveState();
+        renderApp();
+        showToast('Workspace berhasil disinkronkan dengan ruang tim!');
+      };
+
+      // Listen to real-time browser online/offline transitions
+      window.addEventListener('online', () => {
+        updateConnectionStatusUI();
+        if (appState.activeTab === 'team') renderMainContent();
+        showToast('Kembali Online! Koneksi jaringan aktif.');
+      });
+
+      window.addEventListener('offline', () => {
+        updateConnectionStatusUI();
+        if (appState.activeTab === 'team') renderMainContent();
+        showToast('Koneksi terputus (Offline). Mode penyimpanan lokal aktif.', 'warning');
+      });
+
+      // Expose navigation globally
+      window.navigateTo = navigateTo;
+      window.renderMainContent = renderMainContent;
+      window.initNewChessGame = initNewChessGame;
+
+      // =========================================================================
+      // 8. PWA INSTALLER & OFFLINE SERVICE WORKER REGISTRATION
+      // =========================================================================
+      let deferredInstallPrompt = null;
+
+      function setupDynamicPwaManifest() {
+        try {
+          const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#065f46"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-family="Arial, sans-serif" font-weight="800" font-size="280" fill="#ffffff">L</text></svg>`;
+          const iconDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+
+          const manifestObj = {
+            name: 'LAJU 2.0 — Multi-Business Workspace',
+            short_name: 'LAJU 2.0',
+            description: 'Workspace bisnis multi-usaha, keuangan, stok, jadwal, dan LAJU Arcade yang berjalan offline.',
+            start_url: './',
+            display: 'standalone',
+            background_color: '#f8fafc',
+            theme_color: '#065f46',
+            orientation: 'portrait-primary',
+            icons: [
+              { src: iconDataUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+              { src: iconDataUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+            ]
+          };
+
+          const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+          const manifestUrl = URL.createObjectURL(manifestBlob);
+          const linkEl = document.getElementById('pwa-manifest-link');
+          if (linkEl) linkEl.setAttribute('href', manifestUrl);
+        } catch (err) {
+          console.warn('Manifest setup dilewati:', err);
+        }
+      }
+
+      function registerOfflineServiceWorker() {
+        if (!('serviceWorker' in navigator)) return;
+        try {
+          const swCode = `
+            const CACHE_NAME = 'laju-workspace-offline-v2';
+            const ASSETS_TO_CACHE = [
+              './',
+              'https://cdn.tailwindcss.com',
+              'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap'
+            ];
+
+            self.addEventListener('install', (event) => {
+              event.waitUntil(
+                caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS_TO_CACHE).catch(() => {}))
+              );
+              self.skipWaiting();
+            });
+
+            self.addEventListener('activate', (event) => {
+              event.waitUntil(
+                caches.keys().then((keys) =>
+                  Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+                )
+              );
+              self.clients.claim();
+            });
+
+            self.addEventListener('fetch', (event) => {
+              if (event.request.method !== 'GET') return;
+              event.respondWith(
+                caches.match(event.request).then((cached) => {
+                  const networkFetch = fetch(event.request)
+                    .then((response) => {
+                      if (response && response.status === 200) {
+                        const clone = response.clone();
+                        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+                      }
+                      return response;
+                    })
+                    .catch(() => cached);
+                  return cached || networkFetch;
+                })
+              );
+            });
+          `;
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          const swUrl = URL.createObjectURL(swBlob);
+          navigator.serviceWorker.register(swUrl).catch(() => {
+            // Pada protokol file:// lokal, SW dibatasi browser; tetap aman memakai localStorage
+          });
+        } catch (err) {
+          console.warn('Service worker skip:', err);
+        }
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        const btn = document.getElementById('pwa-install-btn');
+        if (btn) btn.classList.remove('hidden');
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        const btn = document.getElementById('pwa-install-btn');
+        if (btn) btn.classList.add('hidden');
+        showToast('LAJU 2.0 berhasil di-install ke perangkatmu! 🎉');
+      });
+
+      window.promptInstallPwa = async function () {
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          const choice = await deferredInstallPrompt.userChoice;
+          if (choice && choice.outcome === 'accepted') {
+            deferredInstallPrompt = null;
+            document.getElementById('pwa-install-btn')?.classList.add('hidden');
+          }
+          return;
+        }
+        openModal('Cara Install LAJU 2.0 di HP & Laptop', `
+          <div class="space-y-3 text-xs text-slate-600 leading-relaxed">
+            <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900">
+              <b>Syarat Penting:</b> Buka file ini melalui link HTTPS (seperti <b>Netlify Drop</b>, <b>Vercel</b>, atau <b>GitHub Pages</b>) agar fitur Offline & Install aktif penuh.
+            </div>
+            <div>
+              <p class="font-bold text-slate-900">📱 Android (Chrome):</p>
+              <p>Ketuk ikon <b>titik tiga (⋮)</b> di pojok kanan atas → pilih <b>"Install app"</b> atau <b>"Tambahkan ke Layar Utama"</b>.</p>
+            </div>
+            <div>
+              <p class="font-bold text-slate-900">🍎 iPhone / iPad (Safari):</p>
+              <p>Ketuk tombol <b>Share (kotak panah ke atas)</b> di bagian bawah → pilih <b>"Add to Home Screen"</b>.</p>
+            </div>
+            <div>
+              <p class="font-bold text-slate-900">💻 Laptop / PC (Chrome / Edge):</p>
+              <p>Klik ikon <b>Install (layar dengan tanda panah)</b> di sisi kanan kolom alamat URL browser.</p>
+            </div>
+          </div>
+        `);
+      };
+
+      // Tampilkan tombol panduan install jika belum berjalan dalam mode standalone app
+      function checkStandaloneInstallButton() {
+        const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        const btn = document.getElementById('pwa-install-btn');
+        if (btn && !isStandalone) {
+          btn.classList.remove('hidden');
+        }
+      }
+
+      setupDynamicPwaManifest();
+      registerOfflineServiceWorker();
+      checkStandaloneInstallButton();
+
+      // Boot Application
+      window.addEventListener('DOMContentLoaded', renderApp);
+      renderApp();
+    })();
+  </script>
+</body>
+</html>
